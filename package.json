@@ -1,0 +1,33 @@
+{
+  "name": "rotorforge",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && node scripts/check-explicit-any.mjs",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --project unit --reporter=dot",
+    "test:acceptance": "vitest run --project acceptance --reporter=dot",
+    "build": "vite build",
+    "test:smoke": "playwright test --reporter=dot",
+    "verify": "npm run typecheck && npm run test:unit && npm run test:acceptance && npm run build && npm run test:smoke"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.0",
+    "vitest": "^3.2.6"
+  }
+}
