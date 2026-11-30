@@ -35,7 +35,16 @@ export interface PhysicalConfig {
   readonly gpsCompass: DeviceMount | null;
   readonly downwardCamera: DeviceMount | null;
   readonly vtx: { readonly mount: DeviceMount; readonly antennaConnected: boolean } | null;
-  readonly release: { readonly mount: DeviceMount; readonly channel: number; readonly payloadPartId: PartId } | null;
+  /** Optional gear contact points in body coordinates for airframes with raised landing feet. */
+  readonly landingFeetBodyM?: readonly Vec3[];
+  readonly release: {
+    /** Power and signal reflect the complete receiver-to-servo path. */
+    readonly mount: DeviceMount;
+    /** Transmitter channel number, starting at 1. */
+    readonly channel: number;
+    readonly payloadPartId: PartId;
+    readonly payloadPoseBody: Pose;
+  } | null;
 }
 
 export type FlightMode = 'acro' | 'angle' | 'stabilize' | 'altitude-hold' | 'gps-hold' | 'waypoints' | 'land' | 'return';
@@ -64,6 +73,7 @@ export interface RcFrame {
   readonly pitch: number;
   readonly yaw: number;
   readonly throttle: number;
+  /** Auxiliary values in [-1, 1], indexed by transmitter channel number minus one. */
   readonly channels: readonly number[];
   readonly signalPresent: boolean;
   readonly arm: boolean;
@@ -115,7 +125,13 @@ export interface SimState {
   readonly motorRpm: Quad<number>;
   readonly motorThrustN: Quad<number>;
   readonly battery: { readonly voltageV: number; readonly currentA: number; readonly chargeFraction: number; readonly chargeUsedC: number; readonly energyUsedJ: number };
-  readonly payload: { readonly released: boolean; readonly groundPositionWorldM: Vec3 | null };
+  readonly payload: {
+    readonly released: boolean;
+    readonly groundPositionWorldM: Vec3 | null;
+    readonly poseWorld?: Pose;
+    /** Latch servo travel, from 0 (closed) to 1 (open). */
+    readonly servoTravel?: number;
+  };
   readonly damage: readonly ('power-system' | 'vtx')[];
   readonly videoAvailable: boolean;
   readonly grounded: boolean;

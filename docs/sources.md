@@ -36,3 +36,41 @@ The T-Motor static T5143S-3 run uses the same 1950 KV motor and a similar 5.1 ×
 | Hover endurance from full charge to loaded cutoff | 870 s | ±20% |
 
 `src/data/build1/reference.ts` defines the exact conditions and limits frozen before physics implementation. The direct power and signal connections represent harness endpoints. The simulator reads current from the pack model and uses bench actions for pairing, analog tuning, motor verification and balance charging. The FC's analog current-sense pin and the bench power supplies sit outside the flight wiring graph.
+
+## Build 2 parts
+
+Published values use SI in the catalog, with KV recorded in rpm/V. The references below use manufacturer specifications and an archived EMAX bench sheet. No user measurements were supplied.
+
+| Part | Published evidence |
+| --- | --- |
+| GEPRC Mark4-7 | The 7-inch H frame has a 295 mm motor diagonal, a 193 × 223 mm footprint, a 121 g mass and 5 mm arms. The 5-inch propeller fit is specific to this exercise. [GEPRC frame specifications](https://geprc.com/product/gep-mark4-frame/) |
+| EMAX ECO II 2207 1700KV | The 1700 KV motor has a 27.5 × 33.2 mm envelope, a 33.4 g mass before adding leads, 1.2 A idle draw at 10 V and 72 mΩ winding resistance. The wiring allowance includes the trimmed motor leads. [EMAX electrical and mechanical specifications](https://shop.emax-usa.com/collections/top-selling/products/eco-ii-2207-brushless-motor-1700kv-1900kv-2400kv) |
+| GEPRC TAKER F405 BLS 60A V2 | The stack includes a 7.3 g GEP-F405-HD V3 FC with a 5 V, 3 A BEC and a 14.9 g TAKER H60_BLS ESC with DShot and a 60 A continuous rating per output. The ESC is 42 × 45.7 mm. An XT60 lead, capacitor and harness come with the stack. [GEPRC stack specifications](https://geprc.com/product/geprc-taker-f405-bls-60a-v2-stack/) · [FC ports and stack wiring](https://geprc.com/wp-content/uploads/2025/04/GEP-F405-HD-V3%E8%AF%B4%E6%98%8E%E4%B9%A6.pdf) |
+| HQProp DP 5×4.3×3 V2S | Each polycarbonate propeller has a 5-inch swept diameter, 4.3-inch pitch, three blades, a 6.5 mm hub and a 3.8 g mass. The set includes both directions. [HQProp V2S specifications](https://www.hqprop.com/hq-freestyle-prop-5x43x3v2s-2cw2ccw-poly-carbonate-p0233.html) |
+| RadioMaster RP1 V2 and ER4 | The RP1 V2 with TCXO uses 5 V and CRSF, measures 13 × 11 × 3 mm and weighs 2.2 g with antenna. The ER4 supports 4.5–8.4 V and four PWM channels, measures 30 × 15 × 5 mm and weighs 3 g. [RP1 V2 data](https://radiomasterrc.com/products/rp1-expresslrs-2-4ghz-nano-receiver) · [ER4 data](https://radiomasterrc.com/collections/er-series-receivers/products/er4-2-4ghz-elrs-pwm-receiver) |
+| EMAX ES9052MD | The non-HV digital PWM servo uses a JR plug. The manufacturer drawing and data sheets show a 19.9 × 8.8 × 23.1 mm envelope and 5.5 g mass. The modeled rail is 5 V. [EMAX servo sheets](https://shop.emaxmodel.com/products/es9052-coreless-motor-all-purpose-use-digital-servo) |
+| CNHL MiniStar | The 6S 120C variant is approximately 232 g and 81 × 40 × 39 mm with 1500 mAh capacity (5400 C), a 22.2 V nominal rating, 12 AWG wiring, XT60 and JST-XH. One pack flies. [CNHL model 1501206 specifications](https://chinahobbyline.com/collections/all/products/cnhl-ministar-series-1500mah-22-2v-6s-120c-lipo-battery-with-xt60-plug?variant=42646796239062) |
+| Bench equipment | Build 2 shares the radio and six-cell balance charger with Build 1. [RadioMaster Pocket](https://radiomasterrc.com/products/pocket-radio-controller-m2) · [SkyRC B6neo](https://www.skyrc.com/b6neo-series) |
+
+**ESTIMATED geometry and accessories** — Motor centers use 192 mm fore-aft spacing and a calculated lateral spacing of about 224 mm to match the published diagonal. The layout approximates the vertical stack, component envelopes and body-frame mount positions. Each simulated guard is 9 g, the cradle with latch and feet is 24 g, the inert package is 100 g, wiring and installation hardware total 17 g and the capacitor contributes 4.5 g. The guards contribute mass and inertia. Aerodynamic estimates use bare-propeller bench data.
+
+**Simulator receiver and release choices** — The RP1 carries CRSF control and telemetry. The ER4 shares the pilot link, sends no telemetry and routes transmitter CH7 (AUX3) to PWM 1. CH5 and CH6 are reserved for arming and flight mode. The PWM rail, servo and cradle are checked with the propellers removed before loading the package. The simulated practice marker is 1.5 m forward of spawn with a 0.75 m radius. [ExpressLRS PWM mapping](https://www.expresslrs.org/hardware/pwm-receivers/) · [ExpressLRS receiver configuration source](https://github.com/ExpressLRS/ExpressLRS/blob/master/src/lib/CONFIG/config.cpp)
+
+## Build 2 propulsion and fixed reference bands
+
+The EMAX sheet gives 300, 500 and 700 g-force at 13,900, 18,300 and 21,800 rpm with the same motor and a 5 × 4.3 × 3 HQ propeller. Full command at 25.2 V is 1,780 g-force and 28.8 A per rotor. The sheet omits the propeller revision, so these are proxy measurements for the V2S. [Archived EMAX test sheet](https://manuals.plus/m/212d47d035da5be3fc52bd741622f9eacfa519ad759126907c50be36ebc777a5.pdf)
+
+- **ESTIMATED motor and propeller coefficients.** At 1.225 kg/m³ and 0.127 m diameter, the mean `CT` from the three thrust and speed points is 0.1669. Extending the static thrust curve to maximum thrust gives about 34,377 rpm. At that speed, 1700 rpm/V and 28.8 A imply 0.1729 Ω effective model resistance through the back-EMF relation. The fit incorporates commutation losses in addition to winding resistance. Motor torque after subtracting 1.2 A idle draw gives `CP = 0.07332`. Inertia, spool lag and inverted-propeller efficiency use estimates.
+- **ESTIMATED pack conditions.** Use 14 mΩ pack resistance and 0.35 A equivalent avionics draw. The 25.2 V open-circuit static condition represents a fresh pack with state of charge held fixed while the motors settle. The 6S pack uses a generic resting-voltage curve and a sustained loaded cutoff of 3.4 V/cell. The simulated balance charge uses 1.5 A.
+- **ESTIMATED hover and endurance.** The loaded aircraft needs about 10,900 rpm per rotor in level hover at nominal mass. The hover reference uses 75% charge and includes duty-weighted motor current plus avionics draw. Endurance uses 95% of 5400 C divided by reference hover current and assumes still air, no maneuvers and no release.
+
+| Metric | ESTIMATED nominal | Allowed deviation |
+| --- | --- | --- |
+| All-up mass with flight pack and package | 0.7162 kg | ±5% |
+| Static full-command thrust from four propellers | 63.1 N | ±10% |
+| Total full-command pack current | 104.8 A | ±15% |
+| Hover motor command at 75% charge | 0.299 | ±20% |
+| Total hover pack current at 75% charge | 5.11 A | ±15% |
+| Loaded hover endurance from full charge to cutoff | 1005 s | ±20% |
+
+`src/data/build2/reference.ts` holds the conditions and limits frozen before the Build 2 plant work.
