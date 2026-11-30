@@ -27,7 +27,7 @@ export function attitude(state: SimState) {
 
 export function startFlight(modules: FlightModules, config: PhysicalConfig, overrides: Partial<FcSettings> = {}) {
   const plant = modules.createPlant(config, options);
-  const controller = modules.createController('build1', options.fixedStepS);
+  const controller = modules.createController(config.buildId, options.fixedStepS);
   const settings: FcSettings = { ...modules.defaults, mode: 'angle', failsafe: 'disarm', ...overrides };
   const tick = (input: Partial<RcFrame>, external?: Pick<PlantInput, 'externalTorqueBodyNm' | 'externalForceWorldN'>) => {
     const rc = { ...neutralRc, ...input };
@@ -63,10 +63,10 @@ export const averageMotorCommand = (output: FcOutput) => Object.values(output.ac
 export const totalThrust = (state: SimState) => Object.values(state.motorThrustN).reduce((sum, thrust) => sum + Math.abs(thrust), 0);
 export const mean = (values: readonly number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
 
-export function hoverSamples(modules: FlightModules, config: PhysicalConfig) {
+export function hoverSamples(modules: FlightModules, config: PhysicalConfig, trim = reference.hoverThrottle.nominal.value) {
   const aircraft = startFlight(modules, config);
   if (!aircraft.arm()?.output.armed) throw new Error('Hover reference requires an armed and correctly configured aircraft');
-  const pilot = makeHoverPilot(aircraft);
+  const pilot = makeHoverPilot(aircraft, trim);
   const samples: FlightSample[] = [];
   for (let i = 0; i < stepsFor(12); i += 1) {
     const sample = pilot(1.25);
@@ -124,15 +124,17 @@ export function staticBench(createPlant: FlightModules['createPlant'], config: P
   return samples;
 }
 
-export function holdEndurance(modules: FlightModules, config: PhysicalConfig) {
+export function holdEndurance(
+  modules: FlightModules, config: PhysicalConfig, maximumS = reference.flightTime.max, trim = reference.hoverThrottle.nominal.value,
+) {
   const aircraft = startFlight(modules, config);
   if (!aircraft.arm()?.output.armed) throw new Error('Endurance reference requires an armed and correctly configured aircraft');
-  const pilot = makeHoverPilot(aircraft);
+  const pilot = makeHoverPilot(aircraft, trim);
   const battery = config.battery;
   if (!battery) throw new Error('Endurance reference requires a battery');
   const cutoff = battery.spec.cutoffPerCellV.value * battery.spec.cells.value;
   let belowCutoff = 0;
-  for (let i = 0; i < stepsFor(reference.flightTime.max + 2); i += 1) {
+  for (let i = 0; i < stepsFor(maximumS + 2); i += 1) {
     // Visible pilot correction maintains the same test volume without giving the FC plant truth.
     const state = aircraft.plant.readState();
     const [north, east] = state.poseWorld.positionM;
@@ -151,5 +153,5 @@ export function holdEndurance(modules: FlightModules, config: PhysicalConfig) {
       throw new Error(`Aircraft lost hover above the pack cutoff at ${sample.state.timeS.toFixed(1)} s`);
     }
   }
-  throw new Error(`Aircraft never reached the sustained loaded-voltage cutoff by ${reference.flightTime.max + 2} s`);
+  throw new Error(`Aircraft never reached the sustained loaded-voltage cutoff by ${maximumS + 2} s`);
 }

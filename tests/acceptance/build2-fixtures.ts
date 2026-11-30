@@ -1,7 +1,18 @@
-import { expect } from 'vitest';
-import type { AssemblyAction, AssemblyRules, AssemblyState, Connection, Placement } from '../../src/contracts';
+import type { AssemblyAction, AssemblyRules, AssemblyState, Connection, PhysicalConfig, Placement } from '../../src/contracts';
 import { build } from '../../src/data/build2';
-import { apply } from './build1-fixtures';
+import { createFlightController } from '../../src/fc';
+import { defaultFcSettings } from '../../src/fc/build2';
+import { createPlant } from '../../src/physics';
+import { rules } from '../../src/rules/build2';
+
+export const modules = { rules, createPlant, createController: createFlightController, defaults: defaultFcSettings };
+export type AssemblyFault = (rules: AssemblyRules, state: AssemblyState) => AssemblyState;
+
+export function apply(rules: AssemblyRules, state: AssemblyState, action: AssemblyAction): AssemblyState {
+  const result = rules.applyAction(state, action);
+  if (result.ok) return result.state;
+  throw new Error(`${action.type}: ${result.issues.map(({ code, message }) => `${code}: ${message}`).join(', ')}`);
+}
 
 export function assemblyOrder(preferLast = false) {
   const pending = [...build.assemblySteps];
@@ -44,7 +55,8 @@ export function assemble(
   let state = rules.createAssembly(mode);
   for (const { action } of assemblyOrder(preferLast)) {
     if (action.type === 'power') {
-      expect(rules.prePowerChecks(state).filter(({ severity }) => severity === 'error')).toEqual([]);
+      const errors = rules.prePowerChecks(state).filter(({ severity }) => severity === 'error');
+      if (errors.length) throw new Error(errors.map(({ message }) => message).join(', '));
       if (!power) continue;
     }
     state = apply(rules, state, action);
@@ -73,4 +85,9 @@ export function alterWires(rules: AssemblyRules, state: AssemblyState, ids: read
     }
   }
   return next;
+}
+
+export function faultConfig(fault: AssemblyFault): PhysicalConfig {
+  const state = assemble(rules, { mode: 'free', power: false });
+  return rules.toPhysicalConfig(apply(rules, fault(rules, state), { type: 'power', enabled: true }));
 }

@@ -29,7 +29,7 @@ function flight(state = assemble(rules, { power: false }), overrides: Partial<Fc
   function step(controls: Partial<RcFrame> = {}, externalTorqueBodyNm?: Vec3) {
     const rc: RcFrame = { ...idle, ...controls };
     const output = controller.step(plant.readSensors(), settings);
-    plant.step({ rc, actuators: output.actuators, externalTorqueBodyNm });
+    plant.step({ rc, actuators: output.actuators, ...(externalTorqueBodyNm && { externalTorqueBodyNm }) });
     return output;
   }
 

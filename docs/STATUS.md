@@ -22,16 +22,18 @@
 - Build 2 Wave 3 connected both receiver paths and the props-off bench test. The fixed-step plant preserves the aircraft pose and point velocity through release while changing mass, center of gravity and inertia together. Build 2 rules and physics tests and their Build 1 regressions passed.
 - Build 2 Wave 4 added Angle and Acro settings, validated loaded hover through release and landing, and demonstrated the CH7 latch test in the workshop. All 15 named flight-controller and workshop checks across both builds passed.
 - Build 2 Wave 5 added the manual cockpit switch, gamepad release mapping, virtual FPV, the landing marker, payload motion and mass telemetry. Build 2 and Build 1 cockpit suites passed all seven tests.
+- The Build 2 automated gate passed `npm run verify`: strict typecheck, 68 unit tests, 71 acceptance checks and eight Chromium smoke tests against the production build. Headless acceptance verified an on-target drop and controlled landing. Chromium exercised the guided bench and worker-backed manual release.
+- Build 2's heavier aircraft uses a 40 mm aft-pack displacement and a 0.050 N·m torque pulse in the fault and recovery tests. The reference bands and outcome thresholds stayed fixed.
 
 ## Next
 
-- Build 2 Wave 6 connects the runtime and runs the complete gate.
+- Wait for the user's five-minute Build 2 manual check and direction. Use a new session for Build 3 Wave 1.
 
 ## Open issues
 
-- No user measurements were supplied. Exact HQProp bench data was unavailable. Prop performance estimates use T-Motor data for the same motor with a comparable propeller.
+- No user measurements were supplied. The T-Motor and EMAX bench sources use comparable propellers.
 - Manual 1080p FPS and physical USB-radio calibration await verification.
-- Vite reports an 849 kB minified app chunk (238 kB gzip).
+- Vite reports an 885 kB minified app chunk (250 kB gzip).
 - Component inertia uses uniform cuboid estimates. Airframe drag, ground contact and vibration are also estimated.
 - Flight-controller default gains are simulation estimates.
-- For Windows smoke runs, set `PLAYWRIGHT_BROWSERS_PATH` to the existing user-level `ms-playwright` cache. The preview server required running outside the sandbox. Set `ROTORFORGE_PREVIEW_PORT` if port 4173 is occupied. Build 1 comparison smoke passed on port 43173.
+- For Windows smoke runs, set `PLAYWRIGHT_BROWSERS_PATH` to the existing user-level `ms-playwright` cache. The preview server required running outside the sandbox. Set `ROTORFORGE_PREVIEW_PORT` if port 4173 is occupied. Build 2's full gate passed on port 43173.
