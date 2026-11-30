@@ -18,10 +18,11 @@
 - The Build 1 automated gate passed `npm run verify`: strict typecheck, 40 unit tests, 34 acceptance checks, production build and six Chromium smoke tests. Browser smoke covers native drag and wiring, viewer budgets and part details, comparison, quiz and guided assembly through worker-backed takeoff and return.
 - Build 2 Wave 1 defines the 295 mm Mark4-7 with 5-inch props, one flight pack and one bench spare, dual receivers, the CH7 simulator latch and a practice marker. Reference bands are frozen before physics work.
 - Build 2 one-pack estimates with the 100 g training package are 716.2 g, 63.1 N and 104.8 A at static full command, and 29.9% throttle, 5.11 A and 1,005 s in still-air hover. The thrust and current fit uses an EMAX bench test with a comparable propeller.
+- Build 2 Wave 2 froze headless acceptance conditions and rendering budgets. The procedural models include landing feet and a hinged latch. Aircraft and bench meshes total 234 draw calls and 18,432 triangles. All six model tests and three acceptance input checks passed.
 
 ## Next
 
-- Build 2 Wave 2 freezes acceptance conditions and delivers procedural models and rendering budgets.
+- Build 2 Wave 3 implements wiring, assembly-derived mass properties and the plant release transition.
 
 ## Open issues
 
