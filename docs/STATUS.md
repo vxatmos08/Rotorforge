@@ -21,10 +21,11 @@
 - Build 2 Wave 2 froze headless acceptance conditions and rendering budgets. The procedural models include landing feet and a hinged latch. Aircraft and bench meshes total 234 draw calls and 18,432 triangles. All six model tests and three acceptance input checks passed.
 - Build 2 Wave 3 connected both receiver paths and the props-off bench test. The fixed-step plant preserves the aircraft pose and point velocity through release while changing mass, center of gravity and inertia together. Build 2 rules and physics tests and their Build 1 regressions passed.
 - Build 2 Wave 4 added Angle and Acro settings, validated loaded hover through release and landing, and demonstrated the CH7 latch test in the workshop. All 15 named flight-controller and workshop checks across both builds passed.
+- Build 2 Wave 5 added the manual cockpit switch, gamepad release mapping, virtual FPV, the landing marker, payload motion and mass telemetry. Build 2 and Build 1 cockpit suites passed all seven tests.
 
 ## Next
 
-- Build 2 Wave 5 adds the cockpit release input, virtual FPV and practice target.
+- Build 2 Wave 6 connects the runtime and runs the complete gate.
 
 ## Open issues
 

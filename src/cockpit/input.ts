@@ -38,11 +38,13 @@ export function mapAxis(raw: number, mapping: AxisMapping, throttle = false): nu
 
 const keyboardCodes = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyA', 'KeyD', 'KeyW', 'KeyS']);
 
-export function createRcInput(onFrame: Parameters<CreateRcInput>[0]) {
+export function createRcInput(onFrame: Parameters<CreateRcInput>[0], onRelease?: () => void) {
   const keys = new Set<string>();
   let pointer = idle;
   let throttle = 0;
   let gamepad: number | null = null;
+  let releaseButton: number | null = null;
+  let releaseWasPressed: boolean | null = null;
   let mapping = defaultMapping();
   let arm = false;
   let safetyOff = false;
@@ -85,6 +87,9 @@ export function createRcInput(onFrame: Parameters<CreateRcInput>[0]) {
       lastFrame = next;
       onFrame(next);
     }
+    const releasePressed = signalPresent && pad && releaseButton !== null ? Boolean(pad.buttons[releaseButton]?.pressed) : null;
+    if (releasePressed === true && releaseWasPressed === false) onRelease?.();
+    releaseWasPressed = releasePressed;
     if (schedule && !disposed) frameId = requestAnimationFrame((time) => frame(time, true));
   }
 
@@ -128,6 +133,7 @@ export function createRcInput(onFrame: Parameters<CreateRcInput>[0]) {
     selectGamepad(index: number | null) {
       if (gamepad === index) return;
       gamepad = index;
+      releaseWasPressed = null;
       keys.clear();
       pointer = idle;
       throttle = 0;
@@ -136,6 +142,10 @@ export function createRcInput(onFrame: Parameters<CreateRcInput>[0]) {
       frame(performance.now());
     },
     setMapping(next: Mapping) { mapping = next; },
+    setReleaseButton(index: number | null) {
+      releaseButton = index;
+      releaseWasPressed = null;
+    },
     dispose() {
       disposed = true;
       cancelAnimationFrame(frameId);

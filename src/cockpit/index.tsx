@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { testIds } from '../contracts';
 import type { ArmingIssue, CockpitComponent, FcSettings, PhysicalConfig, RcFrame, SimClient, SimOptions, SimSnapshot } from '../contracts';
+import { practiceTarget } from '../data/build2';
 import { controls, createRcInput, defaultMapping } from './input';
 import type { Control, Mapping } from './input';
 import { createFlightScene } from './scene';
@@ -20,6 +21,29 @@ const armingReasons: Record<ArmingIssue, string> = {
   failsafe: 'Signal lost. Disarm before trying again.',
 };
 const neutral: RcFrame = { roll: 0, pitch: 0, yaw: 0, throttle: 0, channels: [], arm: false, safetyOff: false, signalPresent: true };
+type ReleaseConfig = PhysicalConfig['release'];
+
+function canRelease(snapshot: SimSnapshot | undefined, rc: RcFrame, release: ReleaseConfig): boolean {
+  return Boolean(release?.mount.powered && release.mount.signalConnected && rc.signalPresent && rc.arm && rc.safetyOff
+    && snapshot?.controller.armed && !snapshot.state.grounded && !snapshot.state.crashed
+    && snapshot.state.battery.voltageV > 0 && !snapshot.state.payload.released);
+}
+
+export function releaseStatus(snapshot: SimSnapshot | undefined, rc: RcFrame, release: ReleaseConfig): string {
+  const payload = snapshot?.state.payload;
+  if (payload?.groundPositionWorldM) {
+    const [north, east] = payload.groundPositionWorldM;
+    const [targetNorth, targetEast] = practiceTarget.centerWorldM;
+    return Math.hypot(north - targetNorth, east - targetEast) <= practiceTarget.radiusM
+      ? 'Package landed on the practice marker.' : 'Package landed outside the practice marker.';
+  }
+  if (payload?.released) return 'Package released.';
+  if ((payload?.servoTravel ?? 0) > 0) return 'Latch opening.';
+  if (!release) return 'Fit the latch and training package in the workshop.';
+  if (!release.mount.powered || !release.mount.signalConnected || !rc.signalPresent) return 'Release link unavailable.';
+  if (!snapshot) return 'Waiting for simulator.';
+  return canRelease(snapshot, rc, release) ? 'Latch closed. Ready to release.' : 'Arm and take off to enable release.';
+}
 
 /** SimClient owns the transport. Each cockpit visit owns one simulation session. */
 export function startFlightSession(
@@ -31,26 +55,58 @@ export function startFlightSession(
   let elapsed = 0;
   let input = neutral;
   let currentSettings = settings;
+  let latest: SimSnapshot | undefined;
+  let releaseUntilS: number | null = null;
+  const release = config.release;
+
+  function sendInput() {
+    if (!ready) return;
+    if (release && releaseUntilS !== null) {
+      const channelIndex = release.channel - 1;
+      const channels = Array.from({ length: Math.max(input.channels.length, release.channel) }, (_, index) =>
+        index === channelIndex ? 1 : input.channels[index] ?? 0);
+      sim.send({ type: 'input', rc: { ...input, channels } });
+      return;
+    }
+    sim.send({ type: 'input', rc: input });
+  }
+
   const unsubscribe = sim.subscribe((response) => {
     if (response.type === 'ready') {
       ready = true;
       elapsed = 0;
       onStatus('');
       sim.send({ type: 'settings', settings: currentSettings });
-      sim.send({ type: 'input', rc: input });
+      sendInput();
     } else if (response.type === 'snapshot') {
       busy = false;
-      onSnapshot(response.snapshot);
+      latest = response.snapshot;
+      if (releaseUntilS !== null && (latest.state.timeS >= releaseUntilS || !canRelease(latest, input, release))) {
+        releaseUntilS = null;
+        sendInput();
+      }
+      onSnapshot(latest);
     } else {
       busy = false;
       ready = false;
+      releaseUntilS = null;
       onStatus(response.message);
     }
   });
   onStatus('Starting simulator…');
   sim.send({ type: 'init', config, options, settings });
   return {
-    input(rc: RcFrame) { input = rc; if (ready) sim.send({ type: 'input', rc }); },
+    input(rc: RcFrame) {
+      input = rc;
+      if (releaseUntilS !== null && !canRelease(latest, rc, release)) releaseUntilS = null;
+      sendInput();
+    },
+    release() {
+      if (!ready || !latest || releaseUntilS !== null || !canRelease(latest, input, release)) return;
+      // Hold through the simulated latch sweep, even when rendering slows down.
+      releaseUntilS = latest.state.timeS + 0.25;
+      sendInput();
+    },
     settings(next: FcSettings) { currentSettings = next; if (ready) sim.send({ type: 'settings', settings: next }); },
     advance(seconds: number) {
       if (!ready) return;
@@ -101,8 +157,9 @@ function Stick({ label, x, y, onMove, onRelease, disabled }: {
   </div>;
 }
 
-function GamepadPanel({ mapping, setMapping, selected, select }: {
+function GamepadPanel({ mapping, setMapping, selected, select, release }: {
   mapping: Mapping; setMapping: (value: Mapping) => void; selected: number | null; select: (value: number | null) => void;
+  release?: { button: number | null; setButton: (value: number | null) => void } | undefined;
 }) {
   const readPads = () => Array.from(navigator.getGamepads?.() ?? []).flatMap((pad) => pad?.connected ? [pad] : []);
   const [pads, setPads] = useState<{ index: number; id: string }[]>([]);
@@ -144,12 +201,20 @@ function GamepadPanel({ mapping, setMapping, selected, select }: {
             <button type="button" key={field} onClick={() => calibrate(control, field)}>{field} {mapping[control][field].toFixed(2)}</button>)}
         </fieldset>)}
       </div>
-      <button type="button" onClick={() => setMapping(defaultMapping())}>Reset mapping</button>
+      {release && <label>Release button index <input type="number" min="0" max="63" step="1" value={release.button ?? ''}
+        placeholder="Unassigned" onChange={(event) => {
+          const value = event.currentTarget.valueAsNumber;
+          if (event.currentTarget.value === '') release.setButton(null);
+          else if (Number.isInteger(value) && value >= 0 && value <= 63) release.setButton(value);
+        }} /></label>}
+      <button type="button" onClick={() => { setMapping(defaultMapping()); release?.setButton(null); }}>Reset mapping</button>
     </>}
   </details>;
 }
 
 export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
+  const config = useMemo(() => build.rules.toPhysicalConfig(assembly), [assembly, build]);
+  const virtualFpv = build.definition.id === 'build2';
   const canvas = useRef<HTMLCanvasElement>(null);
   const inputSource = useRef<ReturnType<typeof createRcInput> | null>(null);
   const session = useRef<ReturnType<typeof startFlightSession> | null>(null);
@@ -164,11 +229,12 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
   const [alignment, setAlignment] = useState(0);
   const [mapping, setMapping] = useState(defaultMapping);
   const [gamepad, setGamepad] = useState<number | null>(null);
+  const [releaseButton, setReleaseButton] = useState<number | null>(null);
 
   useEffect(() => {
     if (!canvas.current) return;
     let scene: ReturnType<typeof createFlightScene> | undefined;
-    try { scene = createFlightScene(canvas.current, build, assembly); }
+    try { scene = createFlightScene(canvas.current, build, assembly, config.release?.payloadPartId); }
     catch { setRenderError(true); }
     let latest: SimSnapshot | undefined;
     let mounted = true;
@@ -177,7 +243,7 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
     let fpsSince = previous;
     let frames = 0;
     let frameId = 0;
-    const flight = startFlightSession(sim, build.rules.toPhysicalConfig(assembly), build.defaultFcSettings, (next) => {
+    const flight = startFlightSession(sim, config, build.defaultFcSettings, (next) => {
       if (mounted) latest = next;
     }, (message) => { if (mounted) setStatus(message); });
     session.current = flight;
@@ -185,7 +251,7 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
       if (!mounted) return;
       flight.input(next);
       setRc(next);
-    });
+    }, flight.release);
     inputSource.current = input;
 
     function paint(now: number) {
@@ -214,7 +280,7 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
       session.current = null;
       scene?.dispose();
     };
-  }, [assembly, build, sim]);
+  }, [assembly, build, config, sim]);
 
   const commitSettings = (next: FcSettings) => { setSettings(next); session.current?.settings(next); };
   const changeView = (next: View) => { setView(next); viewRef.current = next; };
@@ -222,6 +288,7 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
   const state = snapshot?.state;
   const altitude = Math.max(0, -(state?.poseWorld.positionM[2] ?? 0));
   const speed = state ? Math.hypot(...state.velocityWorldMPerS) : 0;
+  const releaseChannel = config.release?.channel ?? settings.releaseChannel;
 
   return <section className="rf-flight" data-testid={testIds.cockpit} aria-label="Flight cockpit">
     <header className="rf-flight-header">
@@ -238,9 +305,9 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
         <div className="rf-flight-viewport" data-testid={testIds.fpv} data-view={view} aria-label={view === 'fpv' ? 'FPV view' : 'Chase view'}>
           <canvas ref={canvas} />
           {renderError && <p className="rf-flight-overlay">WebGL is unavailable.</p>}
-          {view === 'fpv' && !renderError && (state?.videoAvailable ? <div className="rf-flight-osd" aria-hidden="true">
+          {view === 'fpv' && !renderError && (state && (virtualFpv || state.videoAvailable) ? <div className="rf-flight-osd" aria-hidden="true">
             <span>{altitude.toFixed(1)} m</span><b>＋</b><span>{state.battery.voltageV.toFixed(1)} V</span>
-          </div> : <p className="rf-flight-overlay">No video signal</p>)}
+          </div> : !virtualFpv && <p className="rf-flight-overlay">No video signal</p>)}
         </div>
         <section className="rf-flight-panel" data-testid={testIds.telemetry} aria-label="Telemetry">
           <dl>
@@ -250,6 +317,7 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
             <div><dt>Current</dt><dd>{state?.battery.currentA.toFixed(1) ?? '—'} A</dd></div>
             <div><dt>Charge</dt><dd>{state ? `${Math.round(state.battery.chargeFraction * 100)}%` : '—'}</dd></div>
             <div><dt>Time</dt><dd>{state?.timeS.toFixed(1) ?? '—'} s</dd></div>
+            {releaseChannel !== null && <div><dt>Mass</dt><dd>{state ? (1000 * state.mass.massKg).toFixed(1) : '—'} g</dd></div>}
           </dl>
           {state?.crashed && <p>Aircraft crashed. Return to the workshop to fly again.</p>}
           {state?.damage.map((damage) => <p key={damage}>{damage === 'vtx' ? 'Video transmitter damaged.' : 'Power system damaged.'}</p>)}
@@ -296,9 +364,18 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
             </select></label>
           </details>
         </section>
+        {releaseChannel !== null && <section className="rf-flight-panel" aria-labelledby="rf-release-heading">
+          <h2 id="rf-release-heading">Training release</h2>
+          <button type="button" disabled={Boolean(status) || !canRelease(snapshot, rc, config.release)}
+            onClick={() => session.current?.release()}>Release training package (CH{releaseChannel})</button>
+          <p><output aria-label="Training release status">{releaseStatus(snapshot, rc, config.release)}</output></p>
+        </section>}
         <GamepadPanel selected={gamepad} mapping={mapping}
           select={(next) => { setGamepad(next); inputSource.current?.selectGamepad(next); }}
-          setMapping={(next) => { setMapping(next); inputSource.current?.setMapping(next); }} />
+          setMapping={(next) => { setMapping(next); inputSource.current?.setMapping(next); }}
+          release={releaseChannel === null ? undefined : {
+            button: releaseButton, setButton: (next) => { setReleaseButton(next); inputSource.current?.setReleaseButton(next); },
+          }} />
       </aside>
     </div>
   </section>;

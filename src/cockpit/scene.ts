@@ -1,9 +1,10 @@
 import {
   BoxGeometry, CircleGeometry, Color, DirectionalLight, DoubleSide, Fog, GridHelper, Group,
-  HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer,
+  HemisphereLight, Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, RingGeometry, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { toThreePose } from '../contracts';
-import type { AssemblyState, BuildRuntime, Pose, SimState } from '../contracts';
+import type { AssemblyState, BuildRuntime, PartId, Pose, SimState } from '../contracts';
+import { practiceTarget } from '../data/build2';
 
 export type View = 'chase' | 'fpv';
 
@@ -13,7 +14,25 @@ export function setPose(object: Group, pose: Pose) {
   object.quaternion.set(...orientation);
 }
 
-export function createFlightScene(canvas: HTMLCanvasElement, build: BuildRuntime, assembly: AssemblyState) {
+function practiceMarker() {
+  const marker = new Group();
+  setPose(marker, { positionM: practiceTarget.centerWorldM, orientation: [0, 0, 0, 1] });
+  const { radiusM } = practiceTarget;
+  const backing = new Mesh(new CircleGeometry(radiusM, 48), new MeshStandardMaterial({ color: '#334c55' }));
+  const paint = new MeshStandardMaterial({ color: '#f5cf7b' });
+  for (const [inner, outer] of [[radiusM - 0.045, radiusM], [0.28, 0.31], [0, 0.055]] as const) {
+    const ring = new Mesh(new RingGeometry(inner, outer, 48), paint);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.004;
+    marker.add(ring);
+  }
+  backing.rotation.x = -Math.PI / 2;
+  backing.position.y = 0.002;
+  marker.add(backing);
+  return marker;
+}
+
+export function createFlightScene(canvas: HTMLCanvasElement, build: BuildRuntime, assembly: AssemblyState, payloadId?: PartId) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   const scene = new Scene();
@@ -32,6 +51,8 @@ export function createFlightScene(canvas: HTMLCanvasElement, build: BuildRuntime
   pad.rotation.x = -Math.PI / 2;
   pad.position.y = 0.002;
   scene.add(pad);
+  const virtualFpv = build.definition.id === 'build2';
+  if (virtualFpv) scene.add(practiceMarker());
   const marking = new MeshStandardMaterial({ color: '#e8d39e' });
   for (const [width, depth, x, z] of [[0.04, 0.34, -0.11, 0], [0.04, 0.34, 0.11, 0], [0.23, 0.04, 0, 0]] as const) {
     const stripe = new Mesh(new BoxGeometry(width, 0.002, depth), marking);
@@ -48,6 +69,7 @@ export function createFlightScene(canvas: HTMLCanvasElement, build: BuildRuntime
 
   const drone = new Group();
   scene.add(drone);
+  let payloadSocket: Group | undefined;
   for (const placement of assembly.placements) {
     const part = build.definition.parts.find(({ id }) => id === placement.partId);
     if (!part) continue;
@@ -55,12 +77,15 @@ export function createFlightScene(canvas: HTMLCanvasElement, build: BuildRuntime
     setPose(socket, placement.poseBody);
     socket.add(build.createPartModel(part).root);
     drone.add(socket);
+    if (part.id === payloadId) payloadSocket = socket;
   }
+  const latch = drone.getObjectByName('release-latch');
   const pilotMount = new Group();
   const cameraPart = assembly.placements.find(({ partId }) => partId === 'camera');
   if (cameraPart) setPose(pilotMount, cameraPart.poseBody);
   const pilot = new PerspectiveCamera(88, 1, 0.005, 140);
   pilot.position.z = -0.01;
+  if (virtualFpv) pilot.rotation.x = -Math.PI / 10;
   pilotMount.add(pilot);
   drone.add(pilotMount);
 
@@ -80,9 +105,14 @@ export function createFlightScene(canvas: HTMLCanvasElement, build: BuildRuntime
         chase.updateProjectionMatrix();
       }
       if (state) setPose(drone, state.poseWorld);
+      if (latch) latch.rotation.x = (state?.payload.servoTravel ?? 0) * Math.PI / 2;
+      if (payloadSocket && state?.payload.released && state.payload.poseWorld) {
+        if (payloadSocket.parent === drone) scene.add(payloadSocket);
+        setPose(payloadSocket, state.payload.poseWorld);
+      }
       const fpv = view === 'fpv';
       drone.visible = !fpv;
-      if (fpv && !state?.videoAvailable) {
+      if (fpv && !virtualFpv && !state?.videoAvailable) {
         renderer.setClearColor('#091218');
         renderer.clear();
         return;
