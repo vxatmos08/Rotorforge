@@ -75,6 +75,7 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly }: Works
   const [issues, setIssues] = useState<readonly AssemblyIssue[]>([]);
   const [checks, setChecks] = useState<readonly AssemblyIssue[] | null>(null);
   const [feedback, setFeedback] = useState('');
+  const [latchCheckTime, setLatchCheckTime] = useState<number | null>(null);
   const selected = definition.parts.find(({ id }) => id === selectedId);
   const mission = definition.missions[missionIndex];
   const missionSteps = mission?.steps.flatMap((id) => definition.assemblySteps.find((step) => step.id === id) ?? []) ?? [];
@@ -83,6 +84,7 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly }: Works
 
   function applyAction(action: AssemblyAction) {
     const result = rules.applyAction(assembly, action);
+    setLatchCheckTime(result.ok && action.type === 'test-release' ? performance.now() : null);
     if (!result.ok) {
       setIssues(result.issues);
       setFeedback('');
@@ -91,7 +93,7 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly }: Works
     setAssembly(result.state);
     setIssues(result.warnings);
     setChecks(null);
-    if (action.type === 'place' || action.type === 'remove' || action.type === 'connect') setMode('workbench');
+    if (action.type === 'place' || action.type === 'remove' || action.type === 'connect' || action.type === 'test-release') setMode('workbench');
     if (action.type === 'remove' && pin?.partId === action.partId) setPin(null);
     if (action.type === 'place') setSelectedId(action.placement.partId);
     setFeedback(action.type === 'power' ? (action.enabled ? 'Aircraft powered.' : 'Aircraft powered off.') : 'Workbench updated.');
@@ -114,7 +116,9 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly }: Works
 
   return <section className="rf-workshop" aria-label="Rotorforge workshop">
     <header className="rf-header">
-      <div><span className="rf-brand">Rotorforge</span><h1>{definition.title}</h1></div>
+      <div><span className="rf-brand">Rotorforge</span><h1>{definition.title}</h1>
+        {definition.id === 'build2' ? <p className="rf-muted">{definition.sizeClass}</p> : null}
+      </div>
       <nav aria-label="Workshop tools">
         {availableBuilds.length > 1 && <label>Build <select data-testid={testIds.buildSelect} value={definition.id}
           onChange={(event) => {
@@ -142,7 +146,7 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly }: Works
     </section>}
     <div className="rf-layout">
       <div className="rf-main-column">
-        <Viewer build={build} assembly={assembly} mode={mode} selectedId={selectedId} onPick={pick} />
+        <Viewer build={build} assembly={assembly} mode={mode} selectedId={selectedId} latchCheckTime={latchCheckTime} onPick={pick} />
         <div className="rf-displaybar" aria-label="Aircraft display">
           <button type="button" aria-pressed={mode === 'catalog'} onClick={() => setMode('catalog')}>Assembled</button>
           <button type="button" aria-pressed={mode === 'exploded'} onClick={() => setMode('exploded')}>Exploded</button>

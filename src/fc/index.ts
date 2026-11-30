@@ -48,7 +48,7 @@ function mix(throttle: number, [roll, pitch, yaw]: Vec3, propsOut: boolean) {
 }
 
 export const createFlightController: CreateFlightController = (buildId, dt) => {
-  if (buildId !== 'build1') throw new RangeError(`Flight controller unavailable for ${buildId}`);
+  if (buildId !== 'build1' && buildId !== 'build2') throw new RangeError(`Flight controller unavailable for ${buildId}`);
   if (!(dt > 0 && Number.isFinite(dt))) throw new RangeError('Controller timestep must be positive and finite');
 
   let armed = false;

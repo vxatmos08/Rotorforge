@@ -129,6 +129,8 @@ export function Workbench({ definition, assembly, tray, selectedPart, pin, onPin
 export function BenchChecks({ definition, assembly, onAction }: Pick<WorkbenchProps, 'definition' | 'assembly' | 'onAction'>) {
   const charge = definition.assemblySteps.map(({ action }) => action).find((action) => action.type === 'charge');
   const video = definition.assemblySteps.map(({ action }) => action).find((action) => action.type === 'set-video-channel');
+  const release = definition.assemblySteps.find(({ action }) => action.type === 'test-release');
+  const releasePassed = release ? stepComplete(release, assembly) : false;
   const [cells, setCells] = useState(String(charge?.cells ?? ''));
   const [current, setCurrent] = useState(String(charge?.currentA ?? ''));
   const [vtx, setVtx] = useState(video?.vtxChannel ?? '');
@@ -136,10 +138,17 @@ export function BenchChecks({ definition, assembly, onAction }: Pick<WorkbenchPr
   return <section className="rf-panel" aria-labelledby="rf-checks-heading">
     <h2 id="rf-checks-heading">Bench checks</h2>
     <div className="rf-bench-actions">
-      {definition.assemblySteps.filter(({ action }) => action.type === 'motor-test' || action.type === 'bind-receiver' || action.type === 'test-release')
+      {definition.assemblySteps.filter(({ action }) => action.type === 'motor-test' || action.type === 'bind-receiver')
         .map((step) => <button type="button" key={step.id} title={step.instructions}
           onClick={() => onAction(step.action)}>{step.title}{stepComplete(step, assembly) ? ' ✓' : ''}</button>)}
     </div>
+    {release?.action.type === 'test-release' ? <div role="group" aria-label="Simulated latch check">
+      <p className="rf-muted">{release.instructions}</p>
+      <div className="rf-bench-actions">
+        <button type="button" onClick={() => onAction(release.action)}>{release.title}</button>
+        <output aria-live="polite">{releasePassed ? `CH${release.action.channel} moved the simulated latch. Latch check passed.` : ''}</output>
+      </div>
+    </div> : null}
     <div className="rf-bench-actions">
       {definition.assemblySteps.filter(({ action }) => action.type === 'set-motor-direction').map(({ id, action }) => {
         if (action.type !== 'set-motor-direction') return null;

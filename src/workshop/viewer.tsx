@@ -18,6 +18,7 @@ interface ViewerProps {
   assembly: AssemblyState;
   mode: DisplayMode;
   selectedId: PartId;
+  latchCheckTime: number | null;
   onPick: (partId: PartId, port?: PortRef) => void;
 }
 
@@ -38,10 +39,16 @@ function makeScene(canvas: HTMLCanvasElement, build: BuildRuntime) {
   const fill = new DirectionalLight('#a5dbf0', 1.35);
   fill.position.set(0.45, 0.24, 0.37);
   const grid = new GridHelper(4, 80, '#4a6269', '#263942');
-  grid.position.y = -0.044;
+  const cradlePart = build.definition.parts.find(({ id }) => id === 'cradle');
+  const cradleMount = build.definition.mounts.find(({ id }) => id === 'cradle');
+  const cradleBottomM = cradlePart && cradleMount
+    ? cradleMount.poseBody.positionM[2] + cradlePart.dimensionsM[2].value / 2
+    : 0;
+  const bench = toThreePose({ positionM: [0, 0, Math.max(0.044, cradleBottomM + 0.004)], orientation: [0, 0, 0, 1] });
+  grid.position.y = bench.positionM[1];
   const surface = new Mesh(new PlaneGeometry(8, 8), new MeshStandardMaterial({ color: '#17262f', roughness: 1 }));
   surface.rotation.x = -Math.PI / 2;
-  surface.position.y = -0.045;
+  surface.position.y = grid.position.y - 0.001;
   scene.add(key, fill, surface, grid);
 
   const camera = new PerspectiveCamera(44, 1, 0.005, 12);
@@ -111,12 +118,13 @@ function makeScene(canvas: HTMLCanvasElement, build: BuildRuntime) {
   return { renderer, scene, camera, controls, models, updateAssembly, setView, zoom, dispose };
 }
 
-export function Viewer({ build, assembly, mode, selectedId, onPick }: ViewerProps) {
+export function Viewer({ build, assembly, mode, selectedId, latchCheckTime, onPick }: ViewerProps) {
   const area = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const fps = useRef<HTMLOutputElement>(null);
   const labels = useRef<HTMLDivElement>(null);
   const view = useRef<ReturnType<typeof makeScene> | null>(null);
+  const latchStart = useRef<number | null>(null);
   const dragStart = useRef<{ x: number; y: number } | null>(null);
   const [showLabels, setShowLabels] = useState(false);
   const [rotate, setRotate] = useState(false);
@@ -135,6 +143,7 @@ export function Viewer({ build, assembly, mode, selectedId, onPick }: ViewerProp
     }
     view.current = display;
     const { renderer, scene, controls, camera, models } = display;
+    const latch = models.get('cradle')?.root.getObjectByName('release-latch');
     const screenPosition = new Vector3();
     let frame = 0;
     let frameCount = 0;
@@ -155,6 +164,12 @@ export function Viewer({ build, assembly, mode, selectedId, onPick }: ViewerProp
       frame = requestAnimationFrame(render);
       if (!container || !width || !height) return;
       controls.update();
+      if (latch) {
+        const elapsed = latchStart.current === null ? Infinity : now - latchStart.current;
+        // Open and close with the simulated 120 ms sweep, holding open so it is easy to see on the bench.
+        const travel = Math.max(0, Math.min(1, elapsed / 120, (1000 - elapsed) / 120));
+        latch.rotation.x = travel * Math.PI / 2;
+      }
       renderer.render(scene, camera);
       frameCount += 1;
       const { calls, triangles } = renderer.info.render;
@@ -187,6 +202,7 @@ export function Viewer({ build, assembly, mode, selectedId, onPick }: ViewerProp
 
   useEffect(() => { view.current?.updateAssembly(assembly, mode); }, [assembly, build, mode]);
   useEffect(() => { if (view.current) view.current.controls.autoRotate = rotate; }, [build, rotate]);
+  useEffect(() => { latchStart.current = latchCheckTime; }, [latchCheckTime]);
 
   return <div className="rf-viewer">
     <div className="rf-viewbar" aria-label="Camera controls">
