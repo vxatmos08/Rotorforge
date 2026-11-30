@@ -61,7 +61,7 @@ export function createPowertrain(config: PhysicalConfig, dt: number) {
   const channels = positions.map((position) => channelAtPosition[position]);
   // ESTIMATED pack-side shares of the 0.35 A avionics load in docs/sources.md.
   const avionicsA = (config.flightController?.powered ? 0.10 : 0) + (config.receiver?.powered ? 0.04 : 0)
-    + (config.vtx?.mount.powered ? 0.21 : 0);
+    + (config.vtx?.mount.powered ? 0.21 : 0) + (config.release?.mount.powered ? 0.21 : 0);
   const sourceConnected = battery?.polarity === 'normal';
   let cutOff = false;
   let belowCutoffS = 0;

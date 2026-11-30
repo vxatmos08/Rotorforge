@@ -19,10 +19,11 @@
 - Build 2 Wave 1 defines the 295 mm Mark4-7 with 5-inch props, one flight pack and one bench spare, dual receivers, the CH7 simulator latch and a practice marker. Reference bands are frozen before physics work.
 - Build 2 one-pack estimates with the 100 g training package are 716.2 g, 63.1 N and 104.8 A at static full command, and 29.9% throttle, 5.11 A and 1,005 s in still-air hover. The thrust and current fit uses an EMAX bench test with a comparable propeller.
 - Build 2 Wave 2 froze headless acceptance conditions and rendering budgets. The procedural models include landing feet and a hinged latch. Aircraft and bench meshes total 234 draw calls and 18,432 triangles. All six model tests and three acceptance input checks passed.
+- Build 2 Wave 3 connected both receiver paths and the props-off bench test. The fixed-step plant preserves the aircraft pose and point velocity through release while changing mass, center of gravity and inertia together. Build 2 rules and physics tests and their Build 1 regressions passed.
 
 ## Next
 
-- Build 2 Wave 3 implements wiring, assembly-derived mass properties and the plant release transition.
+- Build 2 Wave 4 adds flight controller settings and workshop controls for the training mission.
 
 ## Open issues
 

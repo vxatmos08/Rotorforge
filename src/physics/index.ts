@@ -1,8 +1,9 @@
-import type { CreatePlant, Mat3, Quaternion, SimState, Vec3 } from '../contracts';
+import type { CreatePlant, MassProperties, Mat3, Pose, Quaternion, SimState, Vec3 } from '../contracts';
 import {
   add, airDensity, cross, dot, gravity, identity, integrateOrientation, inverseMatrix, matrixVector, rotate, scale, subtract, unrotate, zero,
 } from './math';
 import { createPowertrain, mapRotors, positions } from './powertrain';
+import { createRelease } from './release';
 import { createSensors } from './sensors';
 
 // ESTIMATED: effective drag area in FRD and aerodynamic angular damping of the 5-inch platform.
@@ -88,19 +89,30 @@ function groundSolver(bodyPoints: readonly Vec3[], inverseInertia: Mat3, inverse
 
 export const createPlant: CreatePlant = (config, options) => {
   const dt = options.fixedStepS;
-  const mass = config.mass.attached;
   if (!(dt > 0 && Number.isFinite(dt))) throw new RangeError('Plant fixed timestep must be positive and finite');
-  if (!(mass.massKg > 0 && Number.isFinite(mass.massKg))) throw new RangeError('Plant mass must be positive and finite');
-  const inverseMass = 1 / mass.massKg;
-  const inverseInertia = inverseMatrix(mass.inertiaAboutCenterKgM2);
-  const centerBody = mass.centerOfMassBodyM;
-  const contactPoints: Vec3[] = positions.map((position) => {
+  const contactPointsBody = positions.map((position): Vec3 => {
     const [x, y] = config.rotors[position].poseBody.positionM;
-    return subtract([x, y, deckClearanceM], centerBody);
+    return [x, y, deckClearanceM];
   });
-  contactPoints.push(subtract([0, 0, -topEnvelopeM], centerBody));
-  const settle = groundSolver(contactPoints, inverseInertia, inverseMass, dt);
-  const rotorArms = mapRotors((position) => subtract(config.rotors[position].poseBody.positionM, centerBody));
+  contactPointsBody.push([0, 0, -topEnvelopeM], ...(config.landingFeetBodyM ?? []));
+
+  function massGeometry(mass: MassProperties) {
+    if (!(mass.massKg > 0 && Number.isFinite(mass.massKg))) throw new RangeError('Plant mass must be positive and finite');
+    const inverseMass = 1 / mass.massKg;
+    const inverseInertia = inverseMatrix(mass.inertiaAboutCenterKgM2);
+    const centerBody = mass.centerOfMassBodyM;
+    const contactPoints = contactPointsBody.map((point) => subtract(point, centerBody));
+    const settle = groundSolver(contactPoints, inverseInertia, inverseMass, dt);
+    const rotorArms = mapRotors((position) => subtract(config.rotors[position].poseBody.positionM, centerBody));
+    return { mass, centerBody, contactPoints, settle, inverseMass, inverseInertia, rotorArms };
+  }
+
+  let geometry = massGeometry(config.mass.attached);
+  const separation = config.release && {
+    geometry: massGeometry(config.mass.released),
+    offsetBodyM: config.release.payloadPoseBody.positionM,
+    latch: createRelease(config.release, dt),
+  };
   const powertrain = createPowertrain(config, dt);
   const sampleSensors = createSensors(config, options.seed);
   const damage: SimState['damage'] = config.battery?.polarity === 'reversed' ? ['power-system']
@@ -109,17 +121,19 @@ export const createPlant: CreatePlant = (config, options) => {
 
   let tick = 0;
   let crashed = false;
-  const motion: Motion = { centerWorld: add([0, 0, -deckClearanceM], centerBody), orientation: identity, centerVelocityWorld: zero, rateBody: zero };
+  const restHeightM = Math.max(...contactPointsBody.map((point) => point[2]));
+  const restPose: Pose = { positionM: [0, 0, -restHeightM], orientation: identity };
+  const motion: Motion = { centerWorld: add(restPose.positionM, geometry.centerBody), orientation: identity, centerVelocityWorld: zero, rateBody: zero };
   let state: SimState = {
     timeS: 0,
-    poseWorld: { positionM: [0, 0, -deckClearanceM], orientation: identity },
+    poseWorld: restPose,
     velocityWorldMPerS: zero,
     angularVelocityBodyRadPerS: zero,
-    mass,
+    mass: geometry.mass,
     motorRpm: powertrain.rpm(),
     motorThrustN: { FR: 0, FL: 0, RR: 0, RL: 0 },
     battery: powertrain.battery(),
-    payload: { released: false, groundPositionWorldM: null },
+    payload: separation?.latch.read(restPose) ?? { released: false, groundPositionWorldM: null },
     damage,
     videoAvailable: canSendVideo && powertrain.battery().voltageV > 0,
     grounded: true,
@@ -132,6 +146,7 @@ export const createPlant: CreatePlant = (config, options) => {
     readSensors: () => sensors,
     step(input) {
       tick += 1;
+      const { mass, centerBody, contactPoints, settle, inverseMass, inverseInertia, rotorArms } = geometry;
       const { orientation } = motion;
       const priorVelocity = motion.centerVelocityWorld;
       const priorRate = motion.rateBody;
@@ -165,21 +180,46 @@ export const createPlant: CreatePlant = (config, options) => {
       if (contact.grounded && rotate(motion.orientation, [0, 0, 1])[2] < rolloverCosine) crashed = true;
 
       const battery = powertrain.battery();
+      const poseWorld = { positionM: subtract(motion.centerWorld, rotate(motion.orientation, centerBody)), orientation: motion.orientation };
+      const velocityWorldMPerS = subtract(motion.centerVelocityWorld, rotate(motion.orientation, cross(motion.rateBody, centerBody)));
+      let centerAccelerationWorld = scale(subtract(motion.centerVelocityWorld, priorVelocity), 1 / dt);
+      const angularAccelerationBody = scale(subtract(motion.rateBody, priorRate), 1 / dt);
+      if (separation) {
+        separation.latch.advance();
+        const canRelease = !grounded && !crashed && battery.voltageV > 0 && positions.some((position) => {
+          const { wiredOutput, powered, motor } = config.rotors[position];
+          return powered && motor !== null && wiredOutput !== null && input.actuators.motors[wiredOutput] > 0;
+        });
+        if (separation.latch.stepLatch(input.rc, canRelease)) {
+          const payloadVelocityWorld = add(velocityWorldMPerS, rotate(motion.orientation, cross(motion.rateBody, separation.offsetBodyM)));
+          separation.latch.detach(poseWorld, payloadVelocityWorld, motion.rateBody);
+
+          // Change the center reference without an impulse or a jump in the frame origin.
+          const offset = subtract(separation.geometry.centerBody, centerBody);
+          const tangential = cross(motion.rateBody, offset);
+          motion.centerWorld = add(motion.centerWorld, rotate(motion.orientation, offset));
+          motion.centerVelocityWorld = add(motion.centerVelocityWorld, rotate(motion.orientation, tangential));
+          centerAccelerationWorld = add(centerAccelerationWorld, rotate(motion.orientation,
+            add(cross(angularAccelerationBody, offset), cross(motion.rateBody, tangential))));
+          geometry = separation.geometry;
+        }
+      }
       state = {
         ...state,
         timeS: tick * dt,
-        poseWorld: { positionM: subtract(motion.centerWorld, rotate(motion.orientation, centerBody)), orientation: motion.orientation },
-        velocityWorldMPerS: subtract(motion.centerVelocityWorld, rotate(motion.orientation, cross(motion.rateBody, centerBody))),
+        poseWorld,
+        velocityWorldMPerS,
         angularVelocityBodyRadPerS: motion.rateBody,
+        mass: geometry.mass,
         motorRpm: powertrain.rpm(),
         motorThrustN: mapRotors((position) => loads[position].thrustN),
         battery,
+        payload: separation?.latch.read(poseWorld) ?? state.payload,
         videoAvailable: canSendVideo && battery.voltageV > 0,
         grounded,
         crashed,
       };
-      sensors = sampleSensors(state, scale(subtract(motion.centerVelocityWorld, priorVelocity), 1 / dt),
-        scale(subtract(motion.rateBody, priorRate), 1 / dt), input.rc);
+      sensors = sampleSensors(state, centerAccelerationWorld, angularAccelerationBody, input.rc);
     },
   };
 };

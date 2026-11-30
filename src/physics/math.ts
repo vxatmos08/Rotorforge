@@ -44,7 +44,7 @@ export function inverseMatrix(matrix: Mat3): Mat3 {
     scale([first[2], second[2], third[2]], factor)];
 }
 
-function multiply(a: Quaternion, b: Quaternion): Quaternion {
+export function multiply(a: Quaternion, b: Quaternion): Quaternion {
   const [x, y, z, w] = a;
   const [u, v, s, t] = b;
   return [w * u + x * t + y * s - z * v, w * v - x * s + y * t + z * u,
