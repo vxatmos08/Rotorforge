@@ -292,12 +292,12 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
 
   return <section className="rf-flight" data-testid={testIds.cockpit} aria-label="Flight cockpit">
     <header className="rf-flight-header">
-      <div><h1>Flight cockpit</h1><p>{build.definition.title}</p></div>
+      <div className="rf-flight-title"><span className="rf-flight-brand">Rotorforge</span><div><h1>Flight cockpit</h1><p>{build.definition.title}</p></div></div>
       <button type="button" data-testid={testIds.exitFlight} onClick={onExit}>Return to workshop</button>
     </header>
     <div className="rf-flight-layout">
       <div className="rf-flight-main">
-        <div className="rf-flight-actions">
+        <div className="rf-flight-actions rf-flight-viewbar">
           <button type="button" aria-pressed={view === 'chase'} onClick={() => changeView('chase')}>Chase</button>
           <button type="button" aria-pressed={view === 'fpv'} onClick={() => changeView('fpv')}>FPV</button>
           <span data-testid={testIds.fps}>{fps} FPS</span>
@@ -319,22 +319,27 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
             <div><dt>Time</dt><dd>{state?.timeS.toFixed(1) ?? '—'} s</dd></div>
             {releaseChannel !== null && <div><dt>Mass</dt><dd>{state ? (1000 * state.mass.massKg).toFixed(1) : '—'} g</dd></div>}
           </dl>
-          {state?.crashed && <p>Aircraft crashed. Return to the workshop to fly again.</p>}
+          {state?.crashed && <p className="rf-flight-alert">Aircraft crashed. Return to the workshop to fly again.</p>}
           {state?.damage.map((damage) => <p key={damage}>{damage === 'vtx' ? 'Video transmitter damaged.' : 'Power system damaged.'}</p>)}
         </section>
       </div>
       <aside className="rf-flight-sidebar">
         <section className="rf-flight-panel">
           <h2>Flight controls</h2>
+          <ol className="rf-flight-howto">
+            <li>Press <strong>Arm</strong> with the throttle at zero.</li>
+            <li>Raise the throttle slowly until it lifts off.</li>
+            <li>Steer with the right stick or the arrow keys.</li>
+          </ol>
           <div className="rf-flight-actions">
-            <button type="button" data-testid={testIds.arm} aria-pressed={rc.arm} disabled={Boolean(status) || !rc.signalPresent}
+            <button type="button" className="rf-flight-arm" data-testid={testIds.arm} aria-pressed={rc.arm} disabled={Boolean(status) || !rc.signalPresent}
               onClick={() => inputSource.current?.setArm(!rc.arm)}>{rc.arm ? 'Disarm' : 'Arm'}</button>
             <label>Mode <select data-testid={testIds.flightMode} value={settings.mode}
               onChange={(event) => commitSettings({ ...settings, mode: event.target.value === 'acro' ? 'acro' : 'angle' })}>
               <option value="angle">Angle</option><option value="acro">Acro</option>
             </select></label>
           </div>
-          <div data-testid={testIds.armingStatus} role="status">
+          <div className="rf-flight-state" data-testid={testIds.armingStatus} data-armed={Boolean(controller?.armed)} role="status">
             <p>{status || (controller?.failsafeActive ? 'Failsafe active' : controller?.armed ? 'Armed' : 'Disarmed')}</p>
             {controller?.armingIssues.map((issue) => <p key={issue}>{armingReasons[issue]}</p>)}
           </div>
@@ -350,7 +355,7 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
             <input type="range" min="0" max="1" step="0.01" value={rc.throttle} disabled={gamepad !== null}
               onChange={(event) => inputSource.current?.setStick({ throttle: event.currentTarget.valueAsNumber })} />
           </label>
-          <p>Use arrow keys for roll and pitch, A/D for yaw, and W/S for throttle.</p>
+          <p className="rf-flight-keys">Keyboard: <kbd>W</kbd>/<kbd>S</kbd> throttle, <kbd>A</kbd>/<kbd>D</kbd> yaw, arrow keys for roll and pitch.</p>
           <details><summary>Mixer and alignment</summary>
             <label><input type="checkbox" checked={settings.propsOut}
               onChange={(event) => commitSettings({ ...settings, propsOut: event.currentTarget.checked })} /> Props out</label>

@@ -4,6 +4,7 @@ import {
   Mesh, MeshStandardMaterial, PerspectiveCamera, PlaneGeometry, Raycaster, Scene, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import type { Material, Object3D } from 'three';
+import type { ReactNode } from 'react';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { testIds, toThreePose } from '../contracts';
 import type { AssemblyState, BuildRuntime, PartId, PortRef, Pose } from '../contracts';
@@ -20,6 +21,7 @@ interface ViewerProps {
   selectedId: PartId;
   latchCheckTime: number | null;
   onPick: (partId: PartId, port?: PortRef) => void;
+  displayBar?: ReactNode;
 }
 
 function applyPose(root: Object3D, pose: Pose) {
@@ -32,13 +34,13 @@ function makeScene(canvas: HTMLCanvasElement, build: BuildRuntime) {
   const renderer = new WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
   const scene = new Scene();
-  scene.background = new Color('#111a20');
+  scene.background = new Color('#1d242c');
   scene.add(new AmbientLight('#e3edff', 1.55));
   const key = new DirectionalLight('#ffecda', 2.3);
   key.position.set(-0.42, 1, -0.69);
   const fill = new DirectionalLight('#a5dbf0', 1.35);
   fill.position.set(0.45, 0.24, 0.37);
-  const grid = new GridHelper(4, 80, '#4a6269', '#263942');
+  const grid = new GridHelper(4, 80, '#4b5866', '#2b343e');
   const cradlePart = build.definition.parts.find(({ id }) => id === 'cradle');
   const cradleMount = build.definition.mounts.find(({ id }) => id === 'cradle');
   const cradleBottomM = cradlePart && cradleMount
@@ -46,7 +48,7 @@ function makeScene(canvas: HTMLCanvasElement, build: BuildRuntime) {
     : 0;
   const bench = toThreePose({ positionM: [0, 0, Math.max(0.044, cradleBottomM + 0.004)], orientation: [0, 0, 0, 1] });
   grid.position.y = bench.positionM[1];
-  const surface = new Mesh(new PlaneGeometry(8, 8), new MeshStandardMaterial({ color: '#17262f', roughness: 1 }));
+  const surface = new Mesh(new PlaneGeometry(8, 8), new MeshStandardMaterial({ color: '#222a33', roughness: 1 }));
   surface.rotation.x = -Math.PI / 2;
   surface.position.y = grid.position.y - 0.001;
   scene.add(key, fill, surface, grid);
@@ -118,7 +120,7 @@ function makeScene(canvas: HTMLCanvasElement, build: BuildRuntime) {
   return { renderer, scene, camera, controls, models, updateAssembly, setView, zoom, dispose };
 }
 
-export function Viewer({ build, assembly, mode, selectedId, latchCheckTime, onPick }: ViewerProps) {
+export function Viewer({ build, assembly, mode, selectedId, latchCheckTime, onPick, displayBar }: ViewerProps) {
   const area = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const fps = useRef<HTMLOutputElement>(null);
@@ -206,17 +208,27 @@ export function Viewer({ build, assembly, mode, selectedId, latchCheckTime, onPi
 
   return <div className="rf-viewer">
     <div className="rf-viewbar" aria-label="Camera controls">
-      {Object.keys(views).map((name) => <button type="button" key={name} onClick={() => view.current?.setView(name as keyof typeof views)}>{name}</button>)}
-      <button type="button" aria-label="Zoom in" onClick={() => view.current?.zoom(0.8)}>+</button>
-      <button type="button" aria-label="Zoom out" onClick={() => view.current?.zoom(1.25)}>−</button>
-      <button type="button" aria-pressed={rotate} onClick={() => setRotate(!rotate)}>Auto-rotate</button>
-      <button type="button" aria-pressed={showLabels} onClick={() => setShowLabels(!showLabels)}>Labels</button>
-      <button type="button" onClick={() => {
-        const target = area.current?.parentElement;
-        if (!target) return;
-        const request = document.fullscreenElement === target ? document.exitFullscreen() : target.requestFullscreen();
-        void request.catch(() => setError('Fullscreen is unavailable in this browser.'));
-      }}>Full screen</button>
+      {displayBar}
+      <div className="rf-viewtools">
+        <label className="rf-inline">View <select aria-label="Camera angle" defaultValue="" onChange={(event) => {
+          const name = event.currentTarget.value;
+          if (name in views) view.current?.setView(name as keyof typeof views);
+          event.currentTarget.value = '';
+        }}>
+          <option value="" disabled>Snap to…</option>
+          {Object.keys(views).map((name) => <option key={name} value={name}>{name}</option>)}
+        </select></label>
+        <button type="button" className="rf-icon" aria-label="Zoom in" onClick={() => view.current?.zoom(0.8)}>+</button>
+        <button type="button" className="rf-icon" aria-label="Zoom out" onClick={() => view.current?.zoom(1.25)}>−</button>
+        <button type="button" aria-pressed={rotate} onClick={() => setRotate(!rotate)}>Auto-rotate</button>
+        <button type="button" aria-pressed={showLabels} onClick={() => setShowLabels(!showLabels)}>Labels</button>
+        <button type="button" onClick={() => {
+          const target = area.current?.parentElement;
+          if (!target) return;
+          const request = document.fullscreenElement === target ? document.exitFullscreen() : target.requestFullscreen();
+          void request.catch(() => setError('Fullscreen is unavailable in this browser.'));
+        }}>Full screen</button>
+      </div>
     </div>
     <div className="rf-stage" ref={area} data-testid={testIds.viewer}>
       <canvas ref={canvas} aria-label="Interactive aircraft model" onPointerDown={(event) => {
@@ -239,6 +251,7 @@ export function Viewer({ build, assembly, mode, selectedId, latchCheckTime, onPi
       {showLabels && <div className="rf-overlay" ref={labels} aria-hidden="true">
         {build.definition.parts.map(({ id }) => <span key={id} data-part-id={id} data-selected={id === selectedId}>{id}</span>)}
       </div>}
+      <p className="rf-stagehint" aria-hidden="true">Drag to turn, scroll to zoom, click a part to see what it does</p>
       <output className="rf-fps" ref={fps} data-testid={testIds.fps} aria-label="Frames per second">— fps</output>
       {error && <p className="rf-viewerror" role="status">{error}</p>}
     </div>

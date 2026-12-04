@@ -1,5 +1,6 @@
 import { Activity, createElement, Fragment, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/archivo/wdth.css';
 import { Cockpit } from '../cockpit';
 import type { AssemblyState, BuildRuntime } from '../contracts';
 import { build as build1 } from '../data/build1';
