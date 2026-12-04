@@ -20,7 +20,7 @@ test('workshop renders every catalog part and bench item within the viewer budge
     }
   });
 
-  await page.goto('/');
+  await page.goto('/#workshop');
   const viewer = page.getByTestId(testIds.viewer);
   await expect(viewer).toBeVisible();
   await expect(viewer.locator('canvas')).toBeVisible();
@@ -43,7 +43,7 @@ test('workshop renders every catalog part and bench item within the viewer budge
 });
 
 test('comparison shows Build 1 values derived from data and opens its workshop', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#workshop');
   const comparison = page.getByTestId(testIds.comparison);
   if (!await comparison.isVisible()) await page.getByRole('button', { name: /compare|comparison/i }).click();
   const row = comparison.getByTestId(testIds.comparisonRow(build.id));
@@ -80,7 +80,7 @@ test('comparison shows Build 1 values derived from data and opens its workshop',
 });
 
 test('dragging a part to its mount and selecting two pins adds a wire', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/#workshop');
   const workspace = page.getByTestId(testIds.workbench);
   await expect(workspace).toBeVisible();
   for (const part of ['frame', 'esc', 'battery', 'wiring']) {
@@ -99,7 +99,7 @@ test('a guided build flies in the worker-backed cockpit and returns to its retai
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
-  await page.goto('/');
+  await page.goto('/#workshop');
   const tray = page.getByTestId(testIds.partsTray);
   const workbench = page.getByTestId(testIds.workbench);
   const wires = workbench.getByTestId(testIds.wire);
@@ -195,7 +195,7 @@ test('a guided build flies in the worker-backed cockpit and returns to its retai
 });
 
 async function openQuiz(page: Page) {
-  await page.goto('/');
+  await page.goto('/#workshop');
   const prompt = page.getByTestId(testIds.quizPrompt);
   if (!await prompt.isVisible()) await page.getByRole('button', { name: /find the part|quiz/i }).click();
   await expect(prompt).toHaveAttribute('data-part-id', /\S+/);

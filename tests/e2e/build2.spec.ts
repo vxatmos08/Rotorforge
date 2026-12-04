@@ -27,7 +27,7 @@ function trackBrowser(page: Page) {
 test('Build 2 comparison opens its procedural catalog, parts and quiz within the workshop budget', async ({ page }) => {
   test.setTimeout(75_000);
   const verifyBrowser = trackBrowser(page);
-  await page.goto('/');
+  await page.goto('/#workshop');
   const selector = page.getByTestId(testIds.buildSelect);
   await expect(selector).toHaveValue('build1');
   await page.getByRole('button', { name: 'Compare builds' }).click();
@@ -78,7 +78,7 @@ test('guided Build 2 checks the latch, flies in a worker and drops the training 
   test.setTimeout(150_000);
   page.setDefaultTimeout(12_000);
   const verifyBrowser = trackBrowser(page);
-  await page.goto('/');
+  await page.goto('/#workshop');
   await page.getByTestId(testIds.buildSelect).selectOption(build.id);
   const workbench = page.getByTestId(testIds.workbench);
   const tray = page.getByTestId(testIds.partsTray);

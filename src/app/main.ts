@@ -11,7 +11,7 @@ import { createPartModel as createBuild1Model } from '../models/build1';
 import { createPartModel as createBuild2Model } from '../models/build2';
 import { rules as build1Rules } from '../rules/build1';
 import { rules as build2Rules } from '../rules/build2';
-import { Workshop } from '../workshop';
+import { Intro, Workshop } from '../workshop';
 import { createSimClient } from './sim-client';
 
 const firstBuild: BuildRuntime = { definition: build1, createPartModel: createBuild1Model, rules: build1Rules, defaultFcSettings: build1Settings };
@@ -23,6 +23,8 @@ function App() {
   const [activeBuild, setActiveBuild] = useState(firstBuild);
   const [flight, setFlight] = useState<AssemblyState | null>(null);
   const [sim] = useState(createSimClient);
+  // The opening screen shows once per visit; #workshop links (and tests) go straight to the workshop.
+  const [intro, setIntro] = useState<'show' | 'leaving' | 'gone'>(() => window.location.hash === '#workshop' ? 'gone' : 'show');
   const workshop = createElement(Workshop, {
     build: activeBuild,
     availableBuilds,
@@ -40,7 +42,15 @@ function App() {
     Fragment,
     null,
     // Pause the hidden viewer's effects while retaining its assembly and bench state.
-    createElement(Activity, { mode: flight ? 'hidden' : 'visible', children: workshop }),
+    createElement(Activity, { mode: flight || intro === 'show' ? 'hidden' : 'visible', children: workshop }),
+    intro !== 'gone' && createElement(Intro, {
+      build: firstBuild,
+      onEnter: () => {
+        window.history.replaceState(null, '', '#workshop');
+        setIntro('leaving');
+      },
+      onDone: () => setIntro('gone'),
+    }),
     flight && createElement(Cockpit, { build: activeBuild, assembly: flight, sim, onExit: () => setFlight(null) }),
   );
 }
