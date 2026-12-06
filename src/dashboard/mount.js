@@ -8,15 +8,19 @@ const SHELL = `
     <a class="brand" href="#dashboard" aria-label="RotorForge home"><span class="brand-mark" data-brand-mark></span><span class="brand-name">Rotor<b>Forge</b></span></a>
     <nav id="nav-side" class="nav" aria-label="Main"></nav>
     <div class="side-foot">
-      <button class="btn btn-ghost btn-sm" data-intro type="button">Replay intro</button>
-      <button class="btn btn-ghost btn-sm" data-tour type="button">Replay tour</button>
+      <div class="help" role="group" aria-labelledby="help-h">
+        <p class="help-h" id="help-h">Help</p>
+        <button class="help-link" data-tour type="button" data-icon="info">Replay tour</button>
+        <button class="help-link" data-intro type="button" data-icon="play">Replay intro</button>
+        <a class="help-link" href="#learn" data-icon="book">Guides</a>
+      </div>
       <div data-acct></div>
     </div>
   </aside>
   <div class="col">
     <header class="topbar">
       <a class="brand" href="#dashboard" aria-label="RotorForge home"><span class="brand-mark" data-brand-mark></span><span class="brand-name">Rotor<b>Forge</b></span></a>
-      <div class="topbar-r"><button class="icon-btn" data-tour type="button" aria-label="Replay tour"></button><div data-acct></div></div>
+      <div class="topbar-r"><button class="btn btn-ghost btn-sm topbar-help" data-tour type="button" data-icon="info" title="Replay the quick tour">Help</button><div data-acct></div></div>
     </header>
     <main id="view" tabindex="-1"><p class="loading" role="status">Loading RotorForge…</p></main>
   </div>

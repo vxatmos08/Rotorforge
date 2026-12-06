@@ -67,5 +67,10 @@ export const store = {
     if (p) this.setCurrent(p.id);
     return p || null;
   },
+  // Records an export without touching updatedAt, so open views do not redraw mid-download.
+  markExported(id = state.currentId) {
+    const projects = state.projects.map(p => (p.id === id ? { ...p, exportedAt: Date.now() } : p));
+    state = { ...state, projects }; emit();
+  },
   markLearned(id) { if (!state.learned.includes(id)) this.set({ learned: [...state.learned, id] }); },
 };

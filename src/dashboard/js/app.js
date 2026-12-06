@@ -9,21 +9,50 @@ const names = ROUTES.map(r => r[0]);
 const ACC_KEY = 'rotorforge.accounts';
 const THEME_KEY = 'rotorforge.theme';
 const ctx = { store, go: n => { location.hash = n; } };
-let cleanup = null, token = 0, menuOpen = false;
+let cleanup = null, token = 0, menuOpen = false, focusSearch = false;
 
 const rotorSvg = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 10C11 6 8 4 4.5 5M14 12c4-1 6-4 5.500-7.500M12 14c1 4 4 6 7.500 5.500M10 12c-4 1-6 4-5.500 7.500"/></svg>`;
 
 // RotorForge is blue on white: one fixed light theme, never toggled by clicks or the OS setting.
 function applyTheme() { document.documentElement.dataset.theme = 'light'; try { localStorage.removeItem(THEME_KEY); } catch {} }
 
+// Phones get four primary tabs plus "More"; the sidebar keeps every route.
+const TABS = ['dashboard', 'library', 'build', 'simulate'];
+const MORE = ['catalog', 'workshop', 'export', 'learn'];
+const TAB_LABEL = { dashboard: 'Home' };
+let moreOpen = false;
+
 function buildNav() {
   $$('[data-brand-mark]').forEach(e => { e.innerHTML = rotorSvg(22); });
-  $$('[data-tour]').forEach(b => { if (b.classList.contains('icon-btn')) b.innerHTML = icon('info', 22); });
-  $('#nav-side').innerHTML = ROUTES.map(([k, l, i]) => `<a href="#${k}" data-route="${k}">${icon(i)}<span>${l}</span></a>`).join('');
-  $('#nav-bottom').innerHTML = ROUTES.map(([k, l, i]) => `<a href="#${k}" data-route="${k}">${icon(i, 22)}<span>${l}</span></a>`).join('');
+  $$('[data-icon]').forEach(e => { e.insertAdjacentHTML('afterbegin', icon(e.dataset.icon, 18)); e.removeAttribute('data-icon'); });
+  const r = k => ROUTES.find(x => x[0] === k);
+  $('#nav-side').innerHTML = ROUTES.map(([k, l, i]) => k === 'catalog'
+    ? `<a href="#${k}" data-route="${k}" aria-keyshortcuts="/" title="Parts (press / to search)">${icon(i)}<span>${l}</span><kbd class="nav-kbd" aria-hidden="true">/</kbd></a>`
+    : `<a href="#${k}" data-route="${k}">${icon(i)}<span>${l}</span></a>`).join('');
+  const tab = k => { const [, l, i] = r(k); const t = TAB_LABEL[k]; return `<a href="#${k}" data-route="${k}">${icon(i, 22)}<span>${t || l}</span>${t ? `<span class="sr-only"> (${l})</span>` : ''}</a>`; };
+  $('#nav-bottom').innerHTML = TABS.map(tab).join('')
+    + `<button type="button" class="tab-more" data-more aria-expanded="false" aria-controls="more-sheet">${icon('menu', 22)}<span>More</span></button>
+    <div class="more-sheet" id="more-sheet" hidden>
+      <ul class="more-list">${MORE.map(k => { const [, l, i] = r(k); return `<li><a href="#${k}" data-route="${k}">${icon(i)}<span>${l}</span></a></li>`; }).join('')}</ul>
+      <p class="more-h" id="more-help-h">Help</p>
+      <ul class="more-list" aria-labelledby="more-help-h">
+        <li><button type="button" data-tour>${icon('info')}<span>Replay tour</span></button></li>
+        <li><button type="button" data-intro>${icon('play')}<span>Replay intro</span></button></li>
+      </ul>
+    </div>`;
+}
+function setMore(open, refocus = false) {
+  moreOpen = open;
+  const b = $('[data-more]'), sheet = $('#more-sheet');
+  if (!b || !sheet) return;
+  b.setAttribute('aria-expanded', String(open));
+  sheet.hidden = !open;
+  if (open) sheet.querySelector('a,button')?.focus();
+  else if (refocus) b.focus();
 }
 function setActive(name) {
   $$('[data-route]').forEach(a => { if (a.dataset.route === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('[data-more]')?.classList.toggle('on', MORE.includes(name));
 }
 
 async function route() {
@@ -50,7 +79,11 @@ async function route() {
     main.innerHTML = `<div class="card err-card"><h2>This screen could not load</h2><p class="muted">Something went wrong while opening ${esc(label)}. It may still be loading or temporarily unavailable. Your projects are safe.</p><pre>${esc(e?.message || e)}</pre><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" data-retry type="button">Try again</button><a class="btn" href="#dashboard">Go to dashboard</a></div></div>`;
     $('[data-retry]', main)?.addEventListener('click', route);
   }
-  if (my === token) { main.focus({ preventScroll: true }); window.scrollTo(0, 0); }
+  if (my === token) {
+    main.focus({ preventScroll: true }); window.scrollTo(0, 0);
+    if (focusSearch && name === 'catalog') $('input[data-q]', main)?.focus();
+    focusSearch = false;
+  }
 }
 
 const initials = n => (String(n || '?').trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('') || '?').toUpperCase();
@@ -65,15 +98,15 @@ function renderHeader() {
       <button type="button" role="menuitem" data-tour>${icon('info')}Replay tour</button>
       <button type="button" role="menuitem" data-intro>${icon('play')}Replay intro</button>
       <button type="button" role="menuitem" data-signout>${icon('x')}Sign out</button></div></div>`
-    : `<div class="acct"><button class="btn btn-primary btn-sm" type="button" data-signin>${icon('user', 18)}Sign in</button></div>`;
+    : `<div class="acct"><button class="btn btn-sm acct-add" type="button" data-signin>${icon('user', 18)}<span class="acct-add-l">Add your name</span></button><small class="acct-note">Saved in this browser only</small></div>`;
   $$('[data-acct]').forEach(e => { e.innerHTML = html; });
 }
 
 function authModal() {
   let mode = 'create';
   const m = modal({
-    title: 'Your RotorForge account',
-    body: `<div class="notice" style="margin-bottom:16px">${icon('info')}<span>Demo: accounts are stored only in this browser; real accounts need a backend.</span></div>
+    title: 'Add your name',
+    body: `<div class="notice" style="margin-bottom:16px">${icon('info')}<span>Saved in this browser only. RotorForge has no online accounts, so nothing is sent anywhere.</span></div>
       <div class="tabs" role="tablist" style="margin-bottom:16px"><button role="tab" type="button" data-mode="create" aria-selected="true">Create account</button><button role="tab" type="button" data-mode="in" aria-selected="false">Sign in</button></div>
       <form id="authf" novalidate>
         <label class="field" data-create><span>Name</span><input class="input" name="name" autocomplete="name" placeholder="Alex Rivera"></label>
@@ -158,6 +191,8 @@ async function tour() {
 
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('[data-more]')) return setMore(!moreOpen);
+  if (moreOpen && (!t.closest('#more-sheet') || t.closest('a,button'))) setMore(false);
   if (t.closest('[data-signin]')) return authModal();
   if (t.closest('[data-intro]')) { menuOpen = false; renderHeader(); return window.dispatchEvent(new CustomEvent('rf:replay-intro')); }
   if (t.closest('[data-tour]')) { menuOpen = false; renderHeader(); return tour(); }
@@ -166,7 +201,18 @@ document.addEventListener('click', e => {
   if (mb) { menuOpen = !menuOpen; renderHeader(); if (menuOpen) $$('[data-acct]').find(a => a.offsetParent)?.querySelector('.menu button')?.focus(); return; }
   if (menuOpen && !t.closest('.menu')) { menuOpen = false; renderHeader(); }
 });
+const typing = el => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && moreOpen) { setMore(false, true); return; }
+  // "/" jumps to the parts catalog search, unless the user is typing, a dialog is open or the intro is showing.
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(document.activeElement)
+    && !document.querySelector('dialog[open]') && !document.querySelector('.rf-dash')?.inert && $('#view')) {
+    e.preventDefault();
+    if (moreOpen) setMore(false);
+    const q = location.hash.slice(1) === 'catalog' && $('#view input[data-q]');
+    if (q) q.focus(); else { focusSearch = true; ctx.go('catalog'); }
+    return;
+  }
   if (e.key === 'Escape' && menuOpen) { menuOpen = false; renderHeader(); $$('[data-acct]').find(a => a.offsetParent)?.querySelector('[data-menu]')?.focus(); }
 });
 

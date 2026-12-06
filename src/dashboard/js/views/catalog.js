@@ -57,7 +57,7 @@ export function render(root, ctx) {
 .v-catalog .pc{display:flex;flex-direction:column;gap:8px;padding:14px;position:relative}
 .v-catalog .pc-top{display:flex;gap:12px;align-items:center}
 .v-catalog .pc-ic{flex:none;width:64px;height:64px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--blue-50)}
-.v-catalog .pc-open{all:unset;cursor:pointer;font-weight:700;font-family:"Plus Jakarta Sans",sans-serif;line-height:1.25}
+.v-catalog .pc-open{all:unset;cursor:pointer;font-weight:700;font-family:var(--font-h);line-height:1.25}
 .v-catalog .pc-open:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
 .v-catalog .pc-open::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
 .v-catalog .pc-slot{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}

@@ -28,7 +28,7 @@ export function render(root, ctx) {
     st.mode = 'empty';
     const tpls = safe(() => D.TEMPLATES, []) || [];
     top.innerHTML = `<div class="empty bd-empty"><h1>Start a build</h1><p class="muted">Pick a ready-made, fully compatible template, or start from a blank project.</p>
-      <div class="grid-auto bd-tpls">${tpls.map(t => `<button class="card bd-tpl" data-tpl="${esc(t.id)}"><b>${esc(t.name)}</b><span class="badge">${esc(t.category)}</span><span class="badge ${t.level === 'beginner' ? 'badge-ok' : ''}">${esc(t.level)}</span><span class="muted">${esc(t.blurb)}</span></button>`).join('')}</div>
+      <div class="grid-auto bd-tpls">${tpls.map(t => `<button class="card bd-tpl" data-tpl="${esc(t.id)}"><b>${esc(t.name)}</b><span class="badge">${esc(t.category)}</span><span class="badge badge-level">${esc(t.level === 'beginner' ? 'Beginner' : t.level === 'maker' ? 'Some experience' : t.level)}</span><span class="muted">${esc(t.blurb)}</span></button>`).join('')}</div>
       <div class="bd-blank"><button class="btn btn-ghost" data-blank="drone">${icon('plus')} Blank drone</button><button class="btn btn-ghost" data-blank="atv">${icon('plus')} Blank ATV</button><button class="btn btn-ghost" data-blank="utv">${icon('plus')} Blank UTV</button></div></div>`;
     top.onclick = e => {
       const t = e.target.closest('[data-tpl]'), b = e.target.closest('[data-blank]');
@@ -239,7 +239,7 @@ const CSS = `
 .v-build{display:flex;flex-direction:column;gap:12px}
 .v-build h2{font-size:15px;margin:0 0 10px}.v-build h3{margin:0 0 4px;font-size:16px}
 .v-build .bd-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.v-build .bd-name{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:700;font-size:20px;max-width:340px;min-height:44px;background:transparent;border-color:transparent}
+.v-build .bd-name{font-family:var(--font-h);font-weight:700;font-size:20px;max-width:340px;min-height:44px;background:transparent;border-color:transparent}
 .v-build .bd-name:hover,.v-build .bd-name:focus{background:var(--card);border-color:var(--line)}
 .v-build .bd-sp{flex:1}
 .v-build .bd-wrap{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:14px;height:calc(100dvh - 170px);min-height:560px}

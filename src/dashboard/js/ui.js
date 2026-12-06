@@ -10,11 +10,19 @@ export function css(id, text) {
   const s = document.createElement('style'); s.id = 'css-' + id; s.textContent = text; document.head.appendChild(s);
 }
 
-export function toast(msg, kind = 'info') {
+// toast(msg, kind, action?) — action {label, onClick} adds one button (e.g. Undo) and keeps the toast up longer.
+export function toast(msg, kind = 'info', action = null) {
   let wrap = $('#toasts');
   if (!wrap) { wrap = document.createElement('div'); wrap.id = 'toasts'; wrap.setAttribute('aria-live', 'polite'); document.body.appendChild(wrap); }
-  const t = document.createElement('div'); t.className = 'toast toast-' + kind; t.textContent = msg;
-  wrap.appendChild(t); setTimeout(() => t.remove(), 3600);
+  const t = document.createElement('div'); t.className = 'toast toast-' + kind;
+  const text = document.createElement('span'); text.textContent = msg; t.appendChild(text);
+  const timer = setTimeout(() => t.remove(), action ? 7000 : 3600);
+  if (action) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-act'; b.textContent = action.label;
+    b.addEventListener('click', () => { clearTimeout(timer); t.remove(); action.onClick(); });
+    t.appendChild(b);
+  }
+  wrap.appendChild(t);
 }
 
 // modal({title, body: htmlString, actions:[{label, kind:'primary'|'ghost', onClick(close, dialogEl)}], wide})

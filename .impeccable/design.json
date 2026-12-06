@@ -1,0 +1,660 @@
+{
+ "schemaVersion": 2,
+ "generatedAt": "2026-12-06T20:26:35.914893+00:00",
+ "title": "Design System: RotorForge",
+ "extensions": {
+  "colorMeta": {
+   "clear-sky-blue": {
+    "role": "primary",
+    "displayName": "Clear-Sky Blue",
+    "canonical": "#1f5eff",
+    "tonalRamp": [
+     "#0f214f",
+     "#14368a",
+     "#1a4ac4",
+     "#1f5eff",
+     "#628eff",
+     "#9ab7ff",
+     "#c7d7ff",
+     "#e9efff"
+    ]
+   },
+   "clear-sky-blue-deep": {
+    "role": "primary",
+    "displayName": "Clear Sky Blue Deep",
+    "canonical": "#1546d6",
+    "tonalRamp": [
+     "#0d1b44",
+     "#102a75",
+     "#1238a6",
+     "#1546d6",
+     "#5b7ee2",
+     "#96aced",
+     "#c4d1f5",
+     "#e8ecfb"
+    ]
+   },
+   "clear-sky-wash": {
+    "role": "primary",
+    "displayName": "Clear Sky Wash",
+    "canonical": "#eef3ff",
+    "tonalRamp": [
+     "#43464f",
+     "#7c808a",
+     "#b5bac4",
+     "#eef3ff",
+     "#f3f7ff",
+     "#f7faff",
+     "#fbfcff",
+     "#fdfeff"
+    ]
+   },
+   "night-navy": {
+    "role": "primary",
+    "displayName": "Night Navy",
+    "canonical": "#0b1b3f",
+    "tonalRamp": [
+     "#0a101f",
+     "#0a142a",
+     "#0b1834",
+     "#0b1b3f",
+     "#545f79",
+     "#9198a9",
+     "#c2c6cf",
+     "#e7e8ec"
+    ]
+   },
+   "manual-ink": {
+    "role": "neutral",
+    "displayName": "Manual Ink",
+    "canonical": "#0e1a33",
+    "tonalRamp": [
+     "#0b101c",
+     "#0c1424",
+     "#0d172b",
+     "#0e1a33",
+     "#565f70",
+     "#9398a3",
+     "#c3c6cc",
+     "#e7e8eb"
+    ]
+   },
+   "pencil-grey": {
+    "role": "neutral",
+    "displayName": "Pencil Grey",
+    "canonical": "#5a6785",
+    "tonalRamp": [
+     "#1e2430",
+     "#323a4c",
+     "#465069",
+     "#5a6785",
+     "#8c95aa",
+     "#b5bbc8",
+     "#d6d9e0",
+     "#eef0f3"
+    ]
+   },
+   "morning-paper": {
+    "role": "neutral",
+    "displayName": "Morning Paper",
+    "canonical": "#f4f7fc",
+    "tonalRamp": [
+     "#44484e",
+     "#7f8288",
+     "#babcc2",
+     "#f4f7fc",
+     "#f7f9fd",
+     "#fafbfe",
+     "#fcfdfe",
+     "#fefeff"
+    ]
+   },
+   "sheet-white": {
+    "role": "neutral",
+    "displayName": "Sheet White",
+    "canonical": "#ffffff",
+    "tonalRamp": [
+     "#474a4f",
+     "#84868a",
+     "#c2c2c4",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff",
+     "#ffffff"
+    ]
+   },
+   "hairline": {
+    "role": "neutral",
+    "displayName": "Hairline",
+    "canonical": "#e0e7f3",
+    "tonalRamp": [
+     "#40444c",
+     "#757a84",
+     "#aab0bb",
+     "#e0e7f3",
+     "#e9eef7",
+     "#f1f4fa",
+     "#f7f9fc",
+     "#fcfdfe"
+    ]
+   },
+   "go-green": {
+    "role": "status",
+    "displayName": "Go Green",
+    "canonical": "#12a150",
+    "tonalRamp": [
+     "#0c3223",
+     "#0e5732",
+     "#107c41",
+     "#12a150",
+     "#59bd84",
+     "#94d5b0",
+     "#c4e8d3",
+     "#e7f6ee"
+    ]
+   },
+   "go-green-wash": {
+    "role": "status",
+    "displayName": "Go Green Wash",
+    "canonical": "#e6f6ed",
+    "tonalRamp": [
+     "#41474a",
+     "#788280",
+     "#afbcb7",
+     "#e6f6ed",
+     "#eef9f2",
+     "#f4fbf7",
+     "#f9fdfa",
+     "#fcfefd"
+    ]
+   },
+   "caution-amber": {
+    "role": "status",
+    "displayName": "Caution Amber",
+    "canonical": "#d98200",
+    "tonalRamp": [
+     "#3e2a0f",
+     "#72480a",
+     "#a56505",
+     "#d98200",
+     "#e4a84c",
+     "#eec78c",
+     "#f6e0bf",
+     "#fbf2e6"
+    ]
+   },
+   "caution-amber-wash": {
+    "role": "status",
+    "displayName": "Caution Amber Wash",
+    "canonical": "#fdf1de",
+    "tonalRamp": [
+     "#474646",
+     "#847f79",
+     "#c0b8ac",
+     "#fdf1de",
+     "#fef5e8",
+     "#fef9f0",
+     "#fefcf7",
+     "#fffefc"
+    ]
+   },
+   "stop-red": {
+    "role": "status",
+    "displayName": "Stop Red",
+    "canonical": "#d93636",
+    "tonalRamp": [
+     "#3e171c",
+     "#722225",
+     "#a52c2e",
+     "#d93636",
+     "#e47272",
+     "#eea5a5",
+     "#f6cdcd",
+     "#fbebeb"
+    ]
+   },
+   "stop-red-wash": {
+    "role": "status",
+    "displayName": "Stop Red Wash",
+    "canonical": "#fcebeb",
+    "tonalRamp": [
+     "#46444a",
+     "#837c80",
+     "#c0b4b5",
+     "#fcebeb",
+     "#fdf1f1",
+     "#fef6f6",
+     "#fefafa",
+     "#fffdfd"
+    ]
+   },
+   "bench-ink": {
+    "role": "neutral",
+    "displayName": "Bench Ink",
+    "canonical": "#14181d",
+    "tonalRamp": [
+     "#0c1016",
+     "#0f1218",
+     "#12151b",
+     "#14181d",
+     "#5a5d61",
+     "#959799",
+     "#c4c5c6",
+     "#e8e8e8"
+    ]
+   },
+   "bench-ink-soft": {
+    "role": "neutral",
+    "displayName": "Bench Ink Soft",
+    "canonical": "#39424d",
+    "tonalRamp": [
+     "#161a22",
+     "#222830",
+     "#2d353f",
+     "#39424d",
+     "#747b82",
+     "#a6aaaf",
+     "#ced0d2",
+     "#ebeced"
+    ]
+   },
+   "bench-muted": {
+    "role": "neutral",
+    "displayName": "Bench Muted",
+    "canonical": "#5f6b78",
+    "tonalRamp": [
+     "#1f242d",
+     "#343c46",
+     "#4a545f",
+     "#5f6b78",
+     "#8f97a0",
+     "#b7bcc2",
+     "#d7dadd",
+     "#eff0f2"
+    ]
+   },
+   "bench-paper": {
+    "role": "neutral",
+    "displayName": "Bench Paper",
+    "canonical": "#eef1f4",
+    "tonalRamp": [
+     "#43464c",
+     "#7c7f84",
+     "#b5b8bc",
+     "#eef1f4",
+     "#f3f5f7",
+     "#f7f9fa",
+     "#fbfcfc",
+     "#fdfefe"
+    ]
+   },
+   "bench-sunk": {
+    "role": "neutral",
+    "displayName": "Bench Sunk",
+    "canonical": "#f4f6f8",
+    "tonalRamp": [
+     "#44474d",
+     "#7f8286",
+     "#babcbf",
+     "#f4f6f8",
+     "#f7f9fa",
+     "#fafbfc",
+     "#fcfdfd",
+     "#fefefe"
+    ]
+   },
+   "bench-line": {
+    "role": "neutral",
+    "displayName": "Bench Line",
+    "canonical": "#e0e5ea",
+    "tonalRamp": [
+     "#40434a",
+     "#75797f",
+     "#aaafb4",
+     "#e0e5ea",
+     "#e9edf0",
+     "#f1f3f6",
+     "#f7f8fa",
+     "#fcfcfd"
+    ]
+   },
+   "bench-line-strong": {
+    "role": "neutral",
+    "displayName": "Bench Line Strong",
+    "canonical": "#c3cbd3",
+    "tonalRamp": [
+     "#383c44",
+     "#666c74",
+     "#959ca3",
+     "#c3cbd3",
+     "#d5dbe0",
+     "#e4e8eb",
+     "#f0f2f4",
+     "#f9fafb"
+    ]
+   },
+   "bench-tape-amber": {
+    "role": "secondary",
+    "displayName": "Bench Tape Amber",
+    "canonical": "#f0a81c",
+    "tonalRamp": [
+     "#443416",
+     "#7d5a18",
+     "#b6811a",
+     "#f0a81c",
+     "#f4c260",
+     "#f8d899",
+     "#fbe9c6",
+     "#fef6e8"
+    ]
+   },
+   "bench-tape-deep": {
+    "role": "secondary",
+    "displayName": "Bench Tape Deep",
+    "canonical": "#8f5d00",
+    "tonalRamp": [
+     "#2b210f",
+     "#4c350a",
+     "#6e4905",
+     "#8f5d00",
+     "#b18e4c",
+     "#cdb68c",
+     "#e3d6bf",
+     "#f4efe6"
+    ]
+   },
+   "bench-tape-wash": {
+    "role": "secondary",
+    "displayName": "Bench Tape Wash",
+    "canonical": "#fdf2da",
+    "tonalRamp": [
+     "#474646",
+     "#848077",
+     "#c0b9a8",
+     "#fdf2da",
+     "#fef6e5",
+     "#fef9ee",
+     "#fefcf6",
+     "#fffefb"
+    ]
+   },
+   "bench-go": {
+    "role": "status",
+    "displayName": "Bench Go",
+    "canonical": "#1f7a4a",
+    "tonalRamp": [
+     "#0f2822",
+     "#14442f",
+     "#1a5f3c",
+     "#1f7a4a",
+     "#62a280",
+     "#9ac3ae",
+     "#c7ded2",
+     "#e9f2ed"
+    ]
+   },
+   "bench-stop": {
+    "role": "status",
+    "displayName": "Bench Stop",
+    "canonical": "#b3362c",
+    "tonalRamp": [
+     "#34171a",
+     "#5e2220",
+     "#892c26",
+     "#b3362c",
+     "#ca726b",
+     "#dda5a0",
+     "#eccdca",
+     "#f7ebea"
+    ]
+   },
+   "bench-focus": {
+    "role": "neutral",
+    "displayName": "Bench Focus",
+    "canonical": "#2f6fdf",
+    "tonalRamp": [
+     "#132647",
+     "#1c3e7a",
+     "#2656ac",
+     "#2f6fdf",
+     "#6d9ae9",
+     "#a1bef1",
+     "#cbdbf7",
+     "#eaf1fc"
+    ]
+   }
+  },
+  "typographyMeta": {
+   "display": {
+    "displayName": "Wordmark",
+    "purpose": "Opening-screen wordmark only (bench)."
+   },
+   "headline": {
+    "displayName": "Headline",
+    "purpose": "Manual page titles."
+   },
+   "title": {
+    "displayName": "Title",
+    "purpose": "Card and section headings."
+   },
+   "body": {
+    "displayName": "Body",
+    "purpose": "Running text."
+   },
+   "label": {
+    "displayName": "Label",
+    "purpose": "Uppercase stat labels."
+   },
+   "stat": {
+    "displayName": "Stat",
+    "purpose": "Build figures."
+   },
+   "body-sm": {
+    "displayName": "Body small",
+    "purpose": "Card descriptions, stat meanings, helper lines."
+   },
+   "caption": {
+    "displayName": "Caption",
+    "purpose": "Dates, step hints and metadata."
+   },
+   "subtitle": {
+    "displayName": "Subtitle",
+    "purpose": "Card titles (h3), starter build names."
+   },
+   "code": {
+    "displayName": "Code",
+    "purpose": "Controller code editor in Simulate only."
+   }
+  },
+  "shadows": [
+   {
+    "name": "resting-card",
+    "value": "0 1px 2px rgba(11,27,63,.05), 0 6px 20px rgba(11,27,63,.06)",
+    "purpose": "Cards and panels in the manual."
+   },
+   {
+    "name": "floating",
+    "value": "0 12px 40px rgba(11,27,63,.18)",
+    "purpose": "Modals and toasts."
+   },
+   {
+    "name": "primary-glow",
+    "value": "0 4px 14px rgba(31,94,255,.35)",
+    "purpose": "Primary buttons and brand mark; 0 6px 18px rgba(31,94,255,.45) on hover."
+   },
+   {
+    "name": "focus-ring",
+    "value": "0 0 0 3px rgba(31,94,255,.35)",
+    "purpose": "Keyboard focus, with a 2px blue outline."
+   },
+   {
+    "name": "bench",
+    "value": "0 1px 2px #14181d0f, 0 8px 24px #14181d14",
+    "purpose": "Flight lab panels."
+   },
+   {
+    "name": "explode",
+    "value": "0 10px 30px #14181d33",
+    "purpose": "Explode pill."
+   }
+  ],
+  "motion": [
+   {
+    "name": "state",
+    "value": "150ms ease",
+    "purpose": "Hover/border/background transitions."
+   },
+   {
+    "name": "press",
+    "value": "transform 120ms",
+    "purpose": "1px button lift on hover."
+   },
+   {
+    "name": "pop",
+    "value": "180-200ms ease-out",
+    "purpose": "Modal and toast entrance."
+   },
+   {
+    "name": "intro-leave",
+    "value": "760ms",
+    "purpose": "Opening-screen fade into the dashboard."
+   }
+  ],
+  "breakpoints": [
+   {
+    "name": "mobile",
+    "value": "760px"
+   },
+   {
+    "name": "bench-compact",
+    "value": "36rem"
+   }
+  ]
+ },
+ "components": [
+  {
+   "name": "Primary Button",
+   "kind": "button",
+   "refersTo": "button-primary",
+   "description": "The one main next step on a view.",
+   "html": "<button class=\"ds-btn ds-btn-primary\">Run simulation</button>",
+   "css": ":host{--blue:#1f5eff;--blue-600:#1546d6;--blue-50:#eef3ff;--navy:#0b1b3f;--ink:#0e1a33;--muted:#5a6785;--card:#fff;--line:#e0e7f3;--ok:#12a150;--ok-bg:#e6f6ed;--ring:0 0 0 3px rgba(31,94,255,.35);font-family:Inter,system-ui,sans-serif}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 .92rem Inter,system-ui,sans-serif;cursor:pointer;transition:transform .12s,background .15s,border-color .15s,box-shadow .15s}.ds-btn:hover{border-color:var(--blue)}.ds-btn:active{transform:none}.ds-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px;box-shadow:var(--ring)}.ds-btn-primary{background:linear-gradient(180deg,var(--blue),var(--blue-600));border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(31,94,255,.35)}.ds-btn-primary:hover{border-color:transparent;box-shadow:0 6px 18px rgba(31,94,255,.45)}"
+  },
+  {
+   "name": "Secondary Button",
+   "kind": "button",
+   "refersTo": "button-secondary",
+   "description": "Every other action.",
+   "html": "<button class=\"ds-btn2\">Open in builder</button>",
+   "css": ":host{--blue:#1f5eff;--blue-600:#1546d6;--blue-50:#eef3ff;--navy:#0b1b3f;--ink:#0e1a33;--muted:#5a6785;--card:#fff;--line:#e0e7f3;--ok:#12a150;--ok-bg:#e6f6ed;--ring:0 0 0 3px rgba(31,94,255,.35);font-family:Inter,system-ui,sans-serif}.ds-btn2{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 .92rem Inter,system-ui,sans-serif;cursor:pointer;transition:transform .12s,border-color .15s}.ds-btn2:hover{border-color:var(--blue)}.ds-btn2:focus-visible{outline:2px solid var(--blue);outline-offset:2px;box-shadow:var(--ring)}"
+  },
+  {
+   "name": "Ghost Button",
+   "kind": "button",
+   "refersTo": "button-ghost",
+   "description": "Low-emphasis inline actions.",
+   "html": "<button class=\"ds-ghost\">All projects</button>",
+   "css": ":host{--blue:#1f5eff;--blue-600:#1546d6;--blue-50:#eef3ff;--navy:#0b1b3f;--ink:#0e1a33;--muted:#5a6785;--card:#fff;--line:#e0e7f3;--ok:#12a150;--ok-bg:#e6f6ed;--ring:0 0 0 3px rgba(31,94,255,.35);font-family:Inter,system-ui,sans-serif}.ds-ghost{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--blue-600);font:600 .92rem Inter,system-ui,sans-serif;cursor:pointer}.ds-ghost:hover{background:var(--blue-50)}.ds-ghost:focus-visible{outline:2px solid var(--blue);outline-offset:2px;box-shadow:var(--ring)}"
+  },
+  {
+   "name": "Input",
+   "kind": "input",
+   "refersTo": "input",
+   "description": "Text and search fields.",
+   "html": "<input class=\"ds-input\" placeholder=\"Search parts\">",
+   "css": ":host{--blue:#1f5eff;--blue-600:#1546d6;--blue-50:#eef3ff;--navy:#0b1b3f;--ink:#0e1a33;--muted:#5a6785;--card:#fff;--line:#e0e7f3;--ok:#12a150;--ok-bg:#e6f6ed;--ring:0 0 0 3px rgba(31,94,255,.35);font-family:Inter,system-ui,sans-serif}.ds-input{width:260px;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:400 .95rem Inter,system-ui,sans-serif;transition:border-color .15s,box-shadow .15s}.ds-input:hover{border-color:var(--muted)}.ds-input:focus{border-color:var(--blue);box-shadow:var(--ring);outline:none}.ds-input::placeholder{color:var(--muted);opacity:.8}"
+  },
+  {
+   "name": "Filter Chip",
+   "kind": "chip",
+   "refersTo": "chip",
+   "description": "Catalog filters; selected state is solid blue.",
+   "html": "<button class=\"ds-chip\">Motors</button> <button class=\"ds-chip\" aria-pressed=\"true\">Frames</button>",
+   "css": ":host{--blue:#1f5eff;--blue-600:#1546d6;--blue-50:#eef3ff;--navy:#0b1b3f;--ink:#0e1a33;--muted:#5a6785;--card:#fff;--line:#e0e7f3;--ok:#12a150;--ok-bg:#e6f6ed;--ring:0 0 0 3px rgba(31,94,255,.35);font-family:Inter,system-ui,sans-serif}.ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--muted);font:500 .88rem Inter,system-ui,sans-serif;cursor:pointer;transition:all .15s}.ds-chip:hover{border-color:var(--blue);color:var(--ink)}.ds-chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}.ds-chip:focus-visible{outline:2px solid var(--blue);outline-offset:2px}"
+  },
+  {
+   "name": "Build Stat Card",
+   "kind": "card",
+   "refersTo": "card",
+   "description": "Card with large labelled build figures.",
+   "html": "<div class=\"ds-card\"><div class=\"ds-stat\"><span class=\"ds-v\">612 g</span><span class=\"ds-l\">Weight</span></div><div class=\"ds-stat\"><span class=\"ds-v\">~4.9 min</span><span class=\"ds-l\">Est. hover time</span></div></div>",
+   "css": ":host{--blue:#1f5eff;--blue-600:#1546d6;--blue-50:#eef3ff;--navy:#0b1b3f;--ink:#0e1a33;--muted:#5a6785;--card:#fff;--line:#e0e7f3;--ok:#12a150;--ok-bg:#e6f6ed;--ring:0 0 0 3px rgba(31,94,255,.35);font-family:Inter,system-ui,sans-serif}.ds-card{display:flex;gap:28px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(11,27,63,.05),0 6px 20px rgba(11,27,63,.06);padding:20px}.ds-stat{display:flex;flex-direction:column;gap:2px}.ds-v{font:800 1.5rem 'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}.ds-l{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:500}"
+  },
+  {
+   "name": "Sidebar Nav",
+   "kind": "nav",
+   "refersTo": "nav-link-active",
+   "description": "Manual navigation; active item on blue wash.",
+   "html": "<nav class=\"ds-nav\"><a href=\"#\">Dashboard</a><a href=\"#\" aria-current=\"page\">Parts</a><a href=\"#\">Simulate</a></nav>",
+   "css": ":host{--blue:#1f5eff;--blue-600:#1546d6;--blue-50:#eef3ff;--navy:#0b1b3f;--ink:#0e1a33;--muted:#5a6785;--card:#fff;--line:#e0e7f3;--ok:#12a150;--ok-bg:#e6f6ed;--ring:0 0 0 3px rgba(31,94,255,.35);font-family:Inter,system-ui,sans-serif}.ds-nav{display:flex;flex-direction:column;gap:4px;width:220px}.ds-nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;color:var(--muted);text-decoration:none;font:500 .95rem Inter,system-ui,sans-serif;transition:background .15s,color .15s}.ds-nav a:hover{background:var(--blue-50);color:var(--ink)}.ds-nav a[aria-current=page]{background:var(--blue-50);color:var(--blue);font-weight:600}.ds-nav a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}"
+  },
+  {
+   "name": "Explode Button",
+   "kind": "custom",
+   "refersTo": "bench-explode-button",
+   "description": "The bench's signature call to action on the opening screen.",
+   "html": "<button class=\"ds-explode\">Explode</button>",
+   "css": ".ds-explode{padding:.95rem 2.8rem 1rem;border:0;border-radius:999px;background:#14181d;color:#fff;font:700 1.1rem/1 'Archivo Variable','Archivo',system-ui,sans-serif;font-stretch:115%;letter-spacing:.01em;cursor:pointer;box-shadow:0 10px 30px #14181d33;transition:background 160ms ease}.ds-explode:hover{background:#262d36}.ds-explode:focus-visible{outline:3px solid #2f6fdf;outline-offset:3px}"
+  }
+ ],
+ "narrative": {
+  "northStar": "The Flight Manual on an Open Workbench",
+  "overview": "RotorForge has two places, and they share one temperament.\n\n- **The Flight Manual** is the dashboard: catalog, builder, simulation, export and learning. It's a well-made technical manual that is friendly to beginners. Clear-Sky Blue on cool white paper, generous headings, numbers set large, and every result explained in plain words. It should feel like the most trustworthy page in the hobby.\n- **The Open Workbench** is the opening screen and the Flight lab. It's a tidy, well-lit studio bench in neutral greys and near-black ink, with Bench Tape Amber marking what to do next. Here the aircraft is the hero: it turns, explodes into parts, and gets assembled and flown.\n\nThe mood is calm, precise and encouraging. Density is moderate: room to breathe for beginners and students, with no wasted chrome for hobbyists. Surfaces carry a soft lift. The interface never changes its appearance on its own: the theme is light, stable, and switched only by a deliberate choice.",
+  "keyCharacteristics": [
+   "Blue and white in the manual, neutral studio grey and ink on the bench; each place keeps its own palette.",
+   "Large, confident numerals for build stats, always paired with a label and with any estimate made clear.",
+   "Soft ambient shadows; the primary blue buttons glow a little.",
+   "Gently rounded rectangles (10–14px), pills for chips and badges.",
+   "Controls are at least 44px tall everywhere, on phone and desktop alike.",
+   "Motion is short and functional, and it respects reduced motion."
+  ],
+  "rules": [
+   {
+    "name": "The One Blue Rule",
+    "body": "Clear-Sky Blue is the only action colour in the manual. Other hues appear only as status (green, amber, red) or as Bench Tape Amber on the bench, never as decoration.",
+    "section": "colors"
+   },
+   {
+    "name": "The Status-Means-Status Rule",
+    "body": "Green, amber and red mean \"works\", \"check this\" and \"broken\". Never use them for categories such as skill level or vehicle type.",
+    "section": "colors"
+   },
+   {
+    "name": "The Stable Light Rule",
+    "body": "The theme is light. Nothing a user clicks may change colours, except a clearly labelled theme control, if a dark version is ever added.",
+    "section": "colors"
+   },
+   {
+    "name": "The Numbers-Speak Rule",
+    "body": "Build figures are set in Stat type, larger than the text around them, and always come with a label. When a figure is an estimate, the label says so.",
+    "section": "typography"
+   },
+   {
+    "name": "The Wordmark-Stays-Home Rule",
+    "body": "Wide Archivo display type belongs to the bench (the intro and the Flight lab). The manual uses Plus Jakarta Sans for headings.",
+    "section": "typography"
+   },
+   {
+    "name": "The Lift-Means-Touch Rule",
+    "body": "Only touchable or foreground things lift: cards, modals, toasts and primary actions. Body text and page backgrounds stay flat.",
+    "section": "elevation"
+   }
+  ],
+  "dos": [
+   "**Do** use Clear-Sky Blue for exactly one primary action per view, and secondary or ghost buttons for everything else.",
+   "**Do** pair every build number with a label, and mark estimates as estimates (The Numbers-Speak Rule).",
+   "**Do** keep every interactive control at least 44px tall, and keep visible text at least 11px.",
+   "**Do** keep the intro wordmark and Explode button in Bench Ink, so they stay dark and legible on any operating-system colour scheme.",
+   "**Do** use the soft-lift shadows exactly as listed under Elevation & Depth.",
+   "**Do** honour reduced motion with still frames and no lift or pop animation."
+  ],
+  "donts": [
+   "**Don't** flip or switch the theme on ordinary clicks; only a clearly labelled theme control may change it (The Stable Light Rule).",
+   "**Don't** introduce hues outside the blue family, the status colours and Bench Tape Amber. No purple gradients, no gradient text.",
+   "**Don't** use status colours to encode categories such as skill level or vehicle type (The Status-Means-Status Rule).",
+   "**Don't** use coloured side stripes on cards, toasts or callouts; use a tint, a dot or an icon.",
+   "**Don't** bring wide Archivo display type into the manual, or the manual's blue chrome onto the bench."
+  ]
+ }
+}

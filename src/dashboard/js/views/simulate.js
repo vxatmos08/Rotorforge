@@ -16,7 +16,7 @@ css('simulate', `
 .v-simulate .vs-card{text-align:left;cursor:pointer;display:grid;gap:6px;min-height:44px;padding:14px;border:2px solid var(--line);background:var(--card);border-radius:var(--r);color:var(--ink);font:inherit}
 .v-simulate .vs-card[aria-checked=true]{border-color:var(--blue);background:var(--blue-50)}
 .v-simulate .vs-card:focus-visible,.v-simulate .vs-code:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.v-simulate .vs-card b{display:flex;gap:8px;align-items:center;font-family:"Plus Jakarta Sans",sans-serif}
+.v-simulate .vs-card b{display:flex;gap:8px;align-items:center;font-family:var(--font-h)}
 .v-simulate .vs-card span{font-size:.85rem;color:var(--muted)}
 .v-simulate .vs-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .v-simulate .vs-sl{display:grid;gap:4px;margin-bottom:12px}

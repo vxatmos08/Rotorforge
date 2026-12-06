@@ -226,18 +226,18 @@ export const getPart = id => PARTS.find(p => p.id === id) || null;
 export const partsFor = (slot, category) => PARTS.filter(p => p.slot === slot && (!category || p.categories.includes(category)));
 
 export const TEMPLATES = [
-  { id: 'tpl-fpv5', name: '5" Freestyle FPV', category: 'drone', level: 'beginner', blurb: 'The classic 6S 5 inch quad: powerful, agile, tough.',
+  { id: 'tpl-fpv5', name: '5" Freestyle FPV', category: 'drone', level: 'beginner', blurb: 'A fast, tough all-rounder for flying outdoors. Its six-cell (6S) battery gives plenty of power.', recommended: true,
     parts: { frame: 'frame-fs5', motor: 'motor-2207', prop: 'prop-5x3', esc: 'esc-45a', fc: 'fc-f7', battery: 'bat-6s-1500', camera: 'cam-digital-fpv', sensors: [] }, payloadG: 0 },
-  { id: 'tpl-cine3', name: '3" Cinewhoop', category: 'drone', level: 'maker', blurb: 'Ducted 3 inch for safe, smooth HD video.',
+  { id: 'tpl-cine3', name: '3" Cinewhoop', category: 'drone', level: 'maker', blurb: 'Its props sit inside protective rings (ducts), so it is gentler near people and films smooth video.',
     parts: { frame: 'frame-cine3', motor: 'motor-1404', prop: 'prop-3x3', esc: 'esc-20a', fc: 'fc-mini-f4', battery: 'bat-4s-850', camera: 'cam-hd-action', sensors: [] }, payloadG: 0 },
-  { id: 'tpl-lr7', name: '7" Long-Range', category: 'drone', level: 'maker', blurb: 'Efficient Li-ion 7 inch cruiser with GPS return-to-home.',
+  { id: 'tpl-lr7', name: '7" Long-Range', category: 'drone', level: 'maker', blurb: 'Built for long, efficient flights. A Li-ion pack stretches flight time, and GPS can fly it home if the signal drops.',
     parts: { frame: 'frame-lr7', motor: 'motor-2806', prop: 'prop-7x2', esc: 'esc-55a', fc: 'fc-inav-f7', battery: 'bat-6s-liion', camera: 'cam-digital-fpv', sensors: ['sen-gps', 'sen-compass'] }, payloadG: 0 },
-  { id: 'tpl-hex', name: 'Hex Heavy-lift Mapping', category: 'drone', level: 'maker', blurb: 'Six-motor survey platform with RTK GPS and gimbal camera.',
+  { id: 'tpl-hex', name: 'Hex Heavy-lift Mapping', category: 'drone', level: 'maker', blurb: 'Six motors carry a stabilised camera for mapping. RTK GPS fixes its position to within a few centimetres.',
     parts: { frame: 'frame-hex15', motor: 'motor-3510', prop: 'prop-15x2', esc: 'esc-60a', fc: 'fc-h7-nav', battery: 'bat-6s-16000', camera: 'cam-gimbal', sensors: ['sen-gps-rtk', 'sen-compass', 'sen-baro', 'sen-obstacle'] }, payloadG: 800 },
-  { id: 'tpl-whoop', name: 'Tiny Whoop Trainer', category: 'drone', level: 'beginner', blurb: 'Safe indoor 1S micro quad to learn the sticks.',
+  { id: 'tpl-whoop', name: 'Tiny Whoop Trainer', category: 'drone', level: 'beginner', blurb: 'A tiny ducted quad on a single-cell (1S) battery. The safest way to learn to fly, indoors.', recommended: true,
     parts: { frame: 'frame-whoop65', motor: 'motor-0802', prop: 'prop-1p2x4', esc: 'esc-5a', fc: 'fc-micro', battery: 'bat-1s-300', camera: 'cam-nano-analog', sensors: [] }, payloadG: 0 },
-  { id: 'tpl-atv', name: 'Electric Trail ATV', category: 'atv', level: 'beginner', blurb: '48 V electric quad for trails and farm tracks.',
+  { id: 'tpl-atv', name: 'Electric Trail ATV', category: 'atv', level: 'beginner', blurb: 'A 48-volt electric four-wheeler for trails and farm tracks.',
     parts: { chassis: 'chs-trail', drive: 'drv-5k48', wheel: 'whl-22', battery: 'bat-48-35', controller: 'ctl-48-150', suspension: 'sus-coil', sensors: ['sen-gps'] }, payloadG: 90000 },
-  { id: 'tpl-utv', name: 'Utility UTV', category: 'utv', level: 'maker', blurb: '72 V two-seat side-by-side for work and cargo.',
+  { id: 'tpl-utv', name: 'Utility UTV', category: 'utv', level: 'maker', blurb: 'A 72-volt two-seat side-by-side for work and carrying cargo.',
     parts: { chassis: 'chs-sbs', drive: 'drv-12k72', wheel: 'whl-28', battery: 'bat-72-50', controller: 'ctl-72-300', suspension: 'sus-coil', sensors: ['sen-gps'] }, payloadG: 200000 },
 ];

@@ -175,10 +175,11 @@ export function render(root, ctx) {
       const s = kb(sizeOf(r.data)); sizes[id] = s;
       $('[data-size]', b.closest('[data-f]')).textContent = `${r.filename} · ${s}`;
       if (act === 'dl') download(r.filename, r.data, r.mime); else copyText(r.data);
+      store.markExported();
     } else if (act === 'pdl') {
       const row = b.closest('[data-p]'), fmt = $('select', row).value;
       const r = await gen(() => ex.exportPart(row.dataset.p, fmt), fmt);
-      if (r) { download(r.filename, r.data, r.mime); toast(`${r.filename} · ${kb(sizeOf(r.data))}`, 'ok'); }
+      if (r) { download(r.filename, r.data, r.mime); toast(`${r.filename} · ${kb(sizeOf(r.data))}`, 'ok'); store.markExported(); }
     }
   });
 
