@@ -27,11 +27,22 @@ let mounted = null;
 /** Injects the dashboard shell into `host` and starts its router. Resolves once the first route has begun. */
 export async function mountDashboard(host) {
   if (mounted) return mounted;
-  host.innerHTML = SHELL;
-  const app = await import('./js/app.js');
-  app.start();
-  mounted = host;
-  return host;
+  try {
+    const app = await import('./js/app.js');
+    host.innerHTML = SHELL;
+    app.start();
+    mounted = host;
+    return host;
+  } catch (error) {
+    // Typically a stale chunk after a redeploy or a dropped connection: offer a reload instead of a dead shell.
+    host.innerHTML = `<div class="boot-error" role="alert"><h1>RotorForge could not load</h1>
+      <p>Check your connection and try again. Your projects are stored in this browser and are safe.</p>
+      <button type="button" class="btn btn-primary" data-reload>Reload</button></div>`;
+    host.querySelector('[data-reload]')?.addEventListener('click', () => location.reload());
+    throw error;
+  }
 }
+/** Shows the first-visit welcome tour; call once the dashboard is visible. */
+export async function welcomeDashboard() { (await import('./js/app.js')).welcome(); }
 /** Starts loading the dashboard code without mounting it. */
 export const preloadDashboard = () => import('./js/app.js');

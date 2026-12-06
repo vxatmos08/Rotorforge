@@ -53,6 +53,8 @@ css('simulate', `
 // ---------- worker-backed simulation with hard timeout ----------
 const SIM_TIMEOUT_MS = 3000;
 const TIMEOUT_MSG = 'Your controller took too long — check for infinite loops';
+const TIMEOUT_MSG_BUILTIN = 'The simulation took too long on this device. Try a shorter run or fewer changes.';
+const NO_WORKER_MSG = 'Custom controller code runs in a background worker, which this browser blocked. The built-in controller still works.';
 let simWorker = null, simSeq = 0;
 function getWorker() {
   if (simWorker) return simWorker;
@@ -64,7 +66,8 @@ function killWorker() { if (simWorker) { simWorker.terminate(); simWorker = null
 // Resolves with the simulate() result, or { timedOut: true } / { failed: msg }.
 function runSim(project, opts) {
   const w = getWorker();
-  if (!w) return Promise.resolve({ result: simulate(project, opts) });
+  // Never run untrusted controller code on the page's main thread: it could freeze the tab.
+  if (!w) return Promise.resolve(opts.controllerSrc ? { failed: NO_WORKER_MSG } : { result: simulate(project, opts) });
   return new Promise(resolve => {
     const id = ++simSeq;
     let done = false;
@@ -233,12 +236,12 @@ export function render(root, ctx) {
       let out;
       try {
         out = await runSim(proj, opts);
-        if (out.workerBroken) out = { result: simulate(proj, opts) };
+        if (out.workerBroken) out = useCode ? { failed: NO_WORKER_MSG } : { result: simulate(proj, opts) };
       } catch (e) { out = { failed: String(e && e.message || e) }; }
       running = false; btns.forEach(b => { b.disabled = false; });
       if (!top.isConnected) return;
       if (out.timedOut || out.failed) {
-        S.err = out.timedOut ? TIMEOUT_MSG : out.failed;
+        S.err = out.timedOut ? (useCode ? TIMEOUT_MSG : TIMEOUT_MSG_BUILTIN) : out.failed;
         const ed = $('[data-err]', panel); if (ed) ed.textContent = S.err;
         toast(S.err, 'err');
         return;
@@ -308,7 +311,7 @@ export function render(root, ctx) {
     function replay(r, g) {
       const cv = $('canvas', results), range = $('.vs-rp input', results), btn = $('[data-play]', results), tl = $('[data-tl]', results);
       const n = r.t.length, X = r.series.x, A = r.series.alt, T = r.series.tilt, dur = r.t[n - 1];
-      let idx = n - 1, playing = false, last = 0;
+      let idx = n - 1, playing = false, last = 0, pt = 0;
       const xmin = Math.min(0, ...X), xmax = Math.max(10, ...X), amax = Math.max(g ? 3 : 10, ...A), amin = Math.min(0, ...A);
       const draw = () => {
         const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
@@ -330,17 +333,18 @@ export function render(root, ctx) {
       };
       draw();
       const ro = new ResizeObserver(draw); ro.observe(cv); disposers.push(() => ro.disconnect());
-      range.oninput = () => { idx = +range.value; draw(); };
+      range.oninput = () => { idx = +range.value; pt = r.t[idx]; draw(); };
       if (reduced()) { btn.hidden = true; return; }
       const step = ts => {
         if (!playing) return;
-        const dt = (ts - last) / 1000 * 2; last = ts; let tt = r.t[idx] + dt;
+        // Playback runs at 2x real time, independent of the display's frame rate.
+        pt += (ts - last) / 1000 * 2; last = ts; const tt = pt;
         if (tt >= dur) { idx = n - 1; playing = false; btn.innerHTML = icon('play', 16); btn.setAttribute('aria-label', 'Play replay'); draw(); return; }
         while (idx < n - 1 && r.t[idx] < tt) idx++; draw(); raf = requestAnimationFrame(step);
       };
       btn.onclick = () => {
         playing = !playing; btn.innerHTML = icon(playing ? 'pause' : 'play', 16); btn.setAttribute('aria-label', playing ? 'Pause replay' : 'Play replay');
-        if (playing) { if (idx >= n - 1) idx = 0; last = performance.now(); raf = requestAnimationFrame(step); }
+        if (playing) { if (idx >= n - 1) idx = 0; pt = r.t[idx]; last = performance.now(); raf = requestAnimationFrame(step); }
       };
       disposers.push(() => { playing = false; });
     }

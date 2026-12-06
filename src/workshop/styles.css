@@ -50,6 +50,8 @@
   right: 0;
   margin: 0;
   text-align: center;
+  font-family: var(--rf-font);
+  color: var(--rf-ink);
   font-size: clamp(3rem, 10.5vw, 9.5rem);
   font-weight: 800;
   font-stretch: 125%;
@@ -61,7 +63,7 @@
 .rf-intro-screen[data-phase="arrive"] .rf-wordmark { opacity: 0; transform: translateY(0.8rem); }
 .rf-intro-screen[data-phase="explode"] .rf-wordmark,
 .rf-intro-screen[data-phase="wait"] .rf-wordmark,
-.rf-intro-screen[data-phase="leave"] .rf-wordmark { opacity: 0.16; transform: translateY(-0.4rem) scale(0.98); }
+.rf-intro-screen[data-phase="leave"] .rf-wordmark { opacity: 0.34; transform: translateY(-0.4rem) scale(0.98); }
 .rf-intro-tag {
   position: absolute; z-index: 1; left: 1rem; right: 1rem; margin: 0;
   top: calc(clamp(1.5rem, 8vh, 5.5rem) + clamp(3rem, 10.5vw, 9.5rem) * 0.9 + 0.9rem);

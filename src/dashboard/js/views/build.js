@@ -259,7 +259,7 @@ const CSS = `
 .v-build .sw{display:inline-block;width:12px;height:12px;border-radius:4px;border:1px solid var(--line);flex:none}.v-build .sw.lg{width:28px;height:28px;border-radius:8px}
 .v-build .bd-specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px 12px;margin:8px 0}
 .v-build .bd-specs div{display:flex;flex-direction:column}.v-build .bd-specs dt{font-size:11px;color:var(--muted)}.v-build .bd-specs dd{margin:0;font-weight:600;font-size:13px}
-.v-build .bd-learn summary{cursor:pointer;color:var(--blue);font-weight:600;min-height:32px}
+.v-build .bd-learn summary{cursor:pointer;color:var(--blue);font-weight:600;padding:11px 0}
 .v-build .bd-slots{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 .v-build .bd-slot{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;display:flex;flex-direction:column;gap:6px;cursor:pointer;background:var(--card)}
 .v-build .bd-slot:hover{border-color:var(--blue)}.v-build .bd-slot:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -267,7 +267,7 @@ const CSS = `
 .v-build .bd-slot-top{display:flex;justify-content:space-between;align-items:center}
 .v-build .bd-part{display:flex;align-items:center;gap:8px;font-size:13px;border-radius:8px;padding:2px 4px}.v-build .bd-part.on{background:var(--card)}
 .v-build .bd-part .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.v-build .bd-part .icon-btn{min-width:32px;min-height:32px}
+.v-build .bd-part .icon-btn{min-width:44px;min-height:44px}
 .v-build .bd-slot .btn{align-self:flex-start}
 .v-build .bd-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .v-build .bd-stat-grid .stat{padding:8px;border:1px solid var(--line);border-radius:var(--r-sm)}

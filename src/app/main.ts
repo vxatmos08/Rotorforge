@@ -8,7 +8,7 @@ import { defaultFcSettings as build1Settings } from '../fc/build1';
 import { createPartModel as createBuild1Model } from '../models/build1';
 import { rules as build1Rules } from '../rules/build1';
 import { Intro } from '../workshop/intro';
-import { mountDashboard, preloadDashboard } from '../dashboard/mount.js';
+import { mountDashboard, preloadDashboard, welcomeDashboard } from '../dashboard/mount.js';
 
 // The intro shows the Build 1 aircraft; the dashboard and the flight lab load in the background.
 const introBuild: BuildRuntime = { definition: build1, createPartModel: createBuild1Model, rules: build1Rules, defaultFcSettings: build1Settings };
@@ -26,7 +26,7 @@ let setPhase: ((phase: Phase) => void) | null = null;
 /** Mounts the dashboard (once) and reveals it with its arrival animation. */
 async function openDashboard() {
   if (!dashHost.isConnected) app?.replaceChildren(dashHost, introHost);
-  await mountDashboard(dashHost);
+  try { await mountDashboard(dashHost); } catch (error) { console.error(error); dashHost.inert = false; return; }
   dashHost.classList.remove('rf-dash-enter');
   void dashHost.offsetWidth;
   dashHost.classList.add('rf-dash-enter');
@@ -36,6 +36,8 @@ function IntroGate() {
   const [phase, update] = useState<Phase>('show');
   useEffect(() => { setPhase = update; return () => { setPhase = null; }; }, []);
   useEffect(() => { void preloadDashboard(); }, []);
+  // While the intro covers the screen, the dashboard behind it takes no focus and is hidden from assistive tech.
+  useEffect(() => { dashHost.inert = phase !== 'gone'; }, [phase]);
   if (phase === 'gone') return null;
   return createElement(Intro, {
     build: introBuild,
@@ -47,7 +49,9 @@ function IntroGate() {
     },
     onDone: () => {
       update('gone');
+      dashHost.inert = false;
       document.getElementById('view')?.focus({ preventScroll: true });
+      welcomeDashboard().catch(() => undefined);
     },
   });
 }
@@ -61,7 +65,7 @@ const showIntro = () => {
 window.addEventListener('rf:replay-intro', showIntro);
 
 if (dashboardRoutes.has(window.location.hash.slice(1))) {
-  void openDashboard();
+  void openDashboard().then(() => welcomeDashboard()).catch(() => undefined);
 } else {
   app.replaceChildren(introHost);
   introRoot.render(createElement(IntroGate));

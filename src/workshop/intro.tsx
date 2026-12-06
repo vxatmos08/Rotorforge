@@ -32,9 +32,9 @@ function poseOf(pose: PartModel['explodedPoseBody']) {
 
 export interface IntroProps {
   readonly build: BuildRuntime;
-  /** True once the app is ready to show the workshop; the intro then fades out. */
+  /** True once the app is ready to show the dashboard; the intro then fades out. */
   readonly leaving: boolean;
-  /** The visitor exploded the aircraft (or skipped) and wants the workshop. */
+  /** The visitor exploded the aircraft (or skipped) and wants the dashboard. */
   readonly onEnter: () => void;
   /** The fade-out finished; unmount the intro. */
   readonly onDone: () => void;
@@ -243,9 +243,9 @@ export function Intro({ build, leaving, onEnter, onDone }: IntroProps) {
     <h1 className="rf-wordmark">Rotorforge</h1>
     <p className="rf-intro-tag">Build a real FPV drone part by part, then fly it.</p>
     <canvas ref={canvas} className="rf-intro-canvas" aria-hidden="true" />
-    <p className="sr-only">A 3D model of the {build.definition.title} turns on a studio floor. Explode it to open the workshop.</p>
+    <p className="sr-only">A 3D model of the {build.definition.title} turns on a studio floor. Explode it, or skip the intro, to open RotorForge.</p>
     <button type="button" className="rf-intro-skip" onClick={requestEnter} disabled={busy}>Skip intro</button>
     {phase !== 'wait' && phase !== 'leave' && <button ref={button} type="button" className="rf-explode" disabled={phase === 'explode'} onClick={startExplode}>Explode</button>}
-    <p className="rf-intro-status" role="status" aria-live="polite">{phase === 'wait' ? 'Opening the workshop…' : ''}</p>
+    <p className="rf-intro-status" role="status" aria-live="polite">{phase === 'wait' ? 'Opening RotorForge…' : ''}</p>
   </section>;
 }

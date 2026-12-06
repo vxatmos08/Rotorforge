@@ -51,7 +51,7 @@ export function render(root, ctx) {
 .v-catalog .cat-search input{width:100%;padding-left:40px;min-height:44px}
 .v-catalog .cat-bar select{min-height:44px;width:auto}
 .v-catalog .cat-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-.v-catalog .cat-chips .chip{min-height:36px}
+.v-catalog .cat-chips .chip{min-height:44px}
 .v-catalog .cat-count{color:var(--muted);font-size:.9rem;margin:6px 0 12px}
 .v-catalog .grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .v-catalog .pc{display:flex;flex-direction:column;gap:8px;padding:14px;position:relative}
@@ -76,6 +76,7 @@ export function render(root, ctx) {
 .v-catalog .tbl th{font-weight:600;color:var(--muted);width:38%}
 .v-catalog .diff td{background:var(--blue-50)}
 .v-catalog .dt-head{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.v-catalog .iss .badge{flex:none;align-self:flex-start}
 .v-catalog .iss{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
 .v-catalog .iss p{margin:2px 0}
 .v-catalog details.learn{border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 14px;margin:12px 0}
@@ -137,7 +138,7 @@ export function render(root, ctx) {
   function drawBar() {
     bar.hidden = !st.cmp.length;
     bar.innerHTML = st.cmp.length ? `<strong>Compare ${esc(slotLabel(getPart(st.cmp[0]).slot, st.cat))}:</strong>
-      ${st.cmp.map(id => `<span class="chip on">${esc(getPart(id).name)} <button class="icon-btn" style="min-width:28px;min-height:28px" data-cmp="${esc(id)}" aria-label="Remove ${esc(getPart(id).name)}">${icon('x', 14)}</button></span>`).join('')}
+      ${st.cmp.map(id => `<span class="chip on">${esc(getPart(id).name)} <button class="icon-btn" style="color:inherit" data-cmp="${esc(id)}" aria-label="Remove ${esc(getPart(id).name)}">${icon('x', 14)}</button></span>`).join('')}
       <button class="btn btn-primary btn-sm" data-compare ${st.cmp.length < 2 ? 'disabled' : ''}>Compare (${st.cmp.length}/3)</button>
       <button class="btn btn-ghost btn-sm" data-clear>Clear</button>` : '';
   }
@@ -181,7 +182,7 @@ export function render(root, ctx) {
     const inst = installed(part);
     const body = `<div class="v-catalog"><div class="dt-head"><div class="pc-ic">${glyph(part.slot, part.color, 48)}</div>
       <div><div class="pc-slot">${esc(slotLabel(part.slot, cat))} &middot; ${part.categories.map(esc).join(', ')}</div><p style="margin:2px 0"><strong>$${esc(part.price)}</strong> &middot; ${fmt.g(part.massG)}</p><p class="muted" style="margin:0">${esc(part.summary)}</p></div></div>
-      ${cp && cp.id !== part.id ? `<div class="notice">Currently installed: <strong>${esc(cp.name)}</strong> ($${esc(cp.price)}, ${fmt.g(cp.massG)})</div>` : inst ? '<div class="notice">This part is installed in your current project.</div>' : ''}
+      ${cp && cp.id !== part.id ? `<div class="notice"><span>Currently installed: <strong>${esc(cp.name)}</strong> ($${esc(cp.price)}, ${fmt.g(cp.massG)})</span></div>` : inst ? '<div class="notice">This part is installed in your current project.</div>' : ''}
       <h3>Specifications</h3><table class="tbl"><tbody>${Object.entries(part.specs).map(([k, v]) => `<tr><th scope="row">${esc(label(k))}</th><td>${val(k, v)}</td></tr>`).join('')}</tbody></table>
       <h3>What it does</h3><p>${esc(part.purpose)}</p>
       <h3>Fit with your project</h3>${compatHtml(part)}

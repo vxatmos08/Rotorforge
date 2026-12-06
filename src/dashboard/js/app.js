@@ -13,15 +13,8 @@ let cleanup = null, token = 0, menuOpen = false;
 
 const rotorSvg = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 10C11 6 8 4 4.5 5M14 12c4-1 6-4 5.500-7.500M12 14c1 4 4 6 7.500 5.500M10 12c-4 1-6 4-5.500 7.500"/></svg>`;
 
-function applyTheme() {
-  let t = null; try { t = localStorage.getItem(THEME_KEY); } catch {}
-  if (t) document.documentElement.dataset.theme = t; else if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = 'light';
-}
-function toggleTheme() {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  try { localStorage.setItem(THEME_KEY, dark ? 'light' : 'dark'); } catch {}
-  applyTheme();
-}
+// RotorForge is blue on white: one fixed light theme, never toggled by clicks or the OS setting.
+function applyTheme() { document.documentElement.dataset.theme = 'light'; try { localStorage.removeItem(THEME_KEY); } catch {} }
 
 function buildNav() {
   $$('[data-brand-mark]').forEach(e => { e.innerHTML = rotorSvg(22); });
@@ -41,7 +34,7 @@ async function route() {
   const main = $('#view');
   const label = ROUTES.find(r => r[0] === name)[1];
   setActive(name);
-  document.documentElement.dataset.route = name;
+  document.documentElement.dataset.view = name;
   document.title = `${label} · RotorForge`;
   main.innerHTML = '<p class="loading" role="status">Loading…</p>';
   try {
@@ -71,7 +64,6 @@ function renderHeader() {
       <div class="menu" role="menu" ${menuOpen ? '' : 'hidden'}><div class="menu-head"><b>${esc(u.name)}</b><span class="muted">${esc(u.email)} · ${esc(u.level)}</span></div>
       <button type="button" role="menuitem" data-tour>${icon('info')}Replay tour</button>
       <button type="button" role="menuitem" data-intro>${icon('play')}Replay intro</button>
-      <button type="button" role="menuitem" data-theme>${icon('swap')}Toggle light / dark</button>
       <button type="button" role="menuitem" data-signout>${icon('x')}Sign out</button></div></div>`
     : `<div class="acct"><button class="btn btn-primary btn-sm" type="button" data-signin>${icon('user', 18)}Sign in</button></div>`;
   $$('[data-acct]').forEach(e => { e.innerHTML = html; });
@@ -167,9 +159,8 @@ async function tour() {
 document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-signin]')) return authModal();
-  if (t.closest('[data-intro]')) { menuOpen = false; return window.dispatchEvent(new CustomEvent('rf:replay-intro')); }
+  if (t.closest('[data-intro]')) { menuOpen = false; renderHeader(); return window.dispatchEvent(new CustomEvent('rf:replay-intro')); }
   if (t.closest('[data-tour]')) { menuOpen = false; renderHeader(); return tour(); }
-  if (t.closest('[data-theme]')) return toggleTheme();
   if (t.closest('[data-signout]')) { menuOpen = false; store.set({ user: null }); return toast('Signed out', 'info'); }
   const mb = t.closest('[data-menu]');
   if (mb) { menuOpen = !menuOpen; renderHeader(); if (menuOpen) $$('[data-acct]').find(a => a.offsetParent)?.querySelector('.menu button')?.focus(); return; }
@@ -189,6 +180,9 @@ export function start() {
   store.on(renderHeader);
   window.addEventListener('hashchange', route);
   route();
+}
+/** Offers the first-visit welcome tour once the dashboard is actually on screen (after any intro). */
+export function welcome() {
   // The welcome tour is for the dashboard itself, not deep links into the flight lab.
-  if (!store.get().onboarded && (location.hash.slice(1) || 'dashboard') !== 'workshop') setTimeout(tour, 500);
+  if (!store.get().onboarded && (location.hash.slice(1) || 'dashboard') !== 'workshop') setTimeout(tour, 250);
 }

@@ -87,7 +87,7 @@ export async function exportProject(project, format) {
   if (format === 'json' || format === 'bom-csv') {
     const { getPart } = await partsLib();
     let stats = null;
-    try { stats = (await lib('../sim/calc.js')).computeStats(project); } catch { /* optional */ }
+    try { stats = (await lib('sim/calc.js', () => import('../sim/calc.js'))).computeStats(project); } catch { /* optional */ }
     if (format === 'json') {
       const parts = {};
       for (const r of partRows(project, getPart, stats)) parts[r.part.id] = r.part;

@@ -67,3 +67,29 @@ test.describe('on a phone', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('on a dark-mode system', () => {
+  test.use({ colorScheme: 'dark' });
+  test('the intro wordmark stays dark and clicks never flip the dashboard theme', async ({ page }) => {
+    const errors = trackErrors(page);
+    await page.goto('/');
+    const mark = page.getByRole('heading', { name: 'Rotorforge', level: 1 });
+    await expect(mark).toBeVisible();
+    // Wait for the dashboard stylesheet to preload, then check the wordmark is still dark ink.
+    await page.waitForTimeout(1500);
+    const ink = await mark.evaluate((el) => getComputedStyle(el).color);
+    const [r, g, b] = (ink.match(/\d+/g) ?? []).map(Number);
+    expect((r ?? 255) + (g ?? 255) + (b ?? 255)).toBeLessThan(150);
+
+    await page.getByRole('button', { name: 'Skip intro' }).click();
+    await expect(dashboard(page)).toBeVisible({ timeout: 15_000 });
+    const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const before = await bg();
+    for (let i = 0; i < 4; i += 1) await page.locator('#view').click({ position: { x: 20, y: 20 } });
+    await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link', { name: 'Parts' }).click();
+    expect(await page.evaluate(() => document.documentElement.dataset['theme'])).toBe('light');
+    expect(await bg()).toBe(before);
+    expect(await page.evaluate(() => document.documentElement.hasAttribute('aria-current'))).toBe(false);
+    expect(errors).toEqual([]);
+  });
+});
