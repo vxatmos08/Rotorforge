@@ -135,7 +135,7 @@ function PartWires({ definition, wires, partId, trace, onTrace, caption }: {
   </div>;
 }
 
-function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly }: WorkshopProps) {
+function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, onReplayIntro }: WorkshopProps) {
   const { definition, rules } = build;
   const [assembly, setAssembly] = useState(() => rules.createAssembly('guided'));
   const [selectedId, setSelectedId] = useState(definition.parts[0]?.id ?? '');
@@ -224,7 +224,7 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly }: Works
   return <section className="rf-app" aria-label="Rotorforge workshop">
     <header className="rf-topbar">
       <div className="rf-topbar-id">
-        <span className="rf-brand">Rotorforge</span>
+        {onReplayIntro ? <button type="button" className="rf-brand-btn" onClick={onReplayIntro} title="Replay the intro" aria-label="Rotorforge, replay the intro"><span className="rf-brand">Rotorforge</span></button> : <span className="rf-brand">Rotorforge</span>}
         {availableBuilds.length > 1 ? <select className="rf-buildpick" aria-label="Build" data-testid={testIds.buildSelect} value={definition.id}
           onChange={(event) => {
             const next = availableBuilds.find(({ id }) => id === event.currentTarget.value);

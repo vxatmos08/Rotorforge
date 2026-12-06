@@ -24,6 +24,7 @@
 - Build 2 Wave 5 added the manual cockpit switch, gamepad release mapping, virtual FPV, the landing marker, payload motion and mass telemetry. Build 2 and Build 1 cockpit suites passed all seven tests.
 - The Build 2 automated gate passed `npm run verify`: strict typecheck, 68 unit tests, 71 acceptance checks and eight Chromium smoke tests against the production build. Headless acceptance verified an on-target drop and controlled landing. Chromium exercised the guided bench and worker-backed manual release.
 - Build 2's heavier aircraft uses a 40 mm aft-pack displacement and a 0.050 N·m torque pulse in the fault and recovery tests. The reference bands and outcome thresholds stayed fixed.
+- The opening screen now arrives with a camera swing, explodes inside-out with staggered parts, draws the harness wire by wire and hands over to a staggered workshop entrance once the lazily loaded workshop chunk is ready. Skip intro, Escape and the workshop wordmark (replay) are available; reduced motion renders a still frame and crossfades. `npm run verify` passed: 68 unit tests, 71 acceptance checks, production build and 12 Chromium smoke tests, with the intro-controls project running after the budgeted workshop suite.
 
 ## Next
 
@@ -33,7 +34,7 @@
 
 - No user measurements were supplied. The T-Motor and EMAX bench sources use comparable propellers.
 - Manual 1080p FPS and physical USB-radio calibration await verification.
-- Vite reports an 885 kB minified app chunk (250 kB gzip).
+- The entry is split into app (37 kB gzip), React (69 kB) and three (139 kB) chunks; the workshop and cockpit load on demand. Vite still warns about the 546 kB three chunk.
 - Component inertia uses uniform cuboid estimates. Airframe drag, ground contact and vibration are also estimated.
 - Flight-controller default gains are simulation estimates.
 - For Windows smoke runs, set `PLAYWRIGHT_BROWSERS_PATH` to the existing user-level `ms-playwright` cache. The preview server required running outside the sandbox. Set `ROTORFORGE_PREVIEW_PORT` if port 4173 is occupied. Build 2's full gate passed on port 43173.

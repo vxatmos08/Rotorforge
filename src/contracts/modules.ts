@@ -66,6 +66,8 @@ export interface WorkshopProps {
   readonly availableBuilds: readonly BuildDefinition[];
   readonly onBuildSelect: (build: BuildId) => void;
   readonly onFly: (assembly: AssemblyState) => void;
+  /** Optional: replays the opening screen. The workshop keeps its state while it plays. */
+  readonly onReplayIntro?: () => void;
 }
 
 /** src/workshop/index.ts exports `Workshop`. */

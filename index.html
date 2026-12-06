@@ -5,10 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Build a real FPV drone part by part, wire and bench-test it, then fly it in a browser physics simulator." />
     <title>Rotorforge</title>
-    <style>body { margin: 0; background: #eef1f4; }</style>
+    <meta name="theme-color" content="#eef1f4" />
+    <style>
+      body { margin: 0; background: #eef1f4; }
+      /* First paint before any script arrives: React replaces this when the intro mounts. */
+      .rf-boot { position: fixed; inset: 0; display: grid; place-items: center; align-content: center; gap: 1.2rem;
+        background: radial-gradient(120% 90% at 50% 58%, #fbfcfd 0%, #eef1f4 46%, #dfe4ea 100%);
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; color: #14181d; }
+      .rf-boot b { font-size: clamp(3rem, 10.5vw, 9.5rem); font-weight: 800; letter-spacing: -0.035em; line-height: 0.9; }
+      .rf-boot i { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 3px solid #c3cbd3; border-top-color: #f0a81c; animation: rf-boot 900ms linear infinite; }
+      @keyframes rf-boot { to { transform: rotate(1turn); } }
+      @media (prefers-reduced-motion: reduce) { .rf-boot i { animation-duration: 2.4s; } }
+    </style>
   </head>
   <body>
-    <main id="app"></main>
+    <main id="app"><div class="rf-boot" role="status" aria-label="Loading Rotorforge"><b>Rotorforge</b><i></i></div></main>
+    <noscript><p style="text-align:center;font-family:system-ui">Rotorforge needs JavaScript and WebGL to run.</p></noscript>
     <script type="module" src="/src/app/main.ts"></script>
   </body>
 </html>

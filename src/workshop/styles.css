@@ -31,10 +31,17 @@
   background: radial-gradient(120% 90% at 50% 58%, var(--rf-studio-hi) 0%, #eef1f4 46%, var(--rf-studio-lo) 100%);
   font-family: var(--rf-font);
   color: var(--rf-ink);
-  transition: opacity 700ms ease;
+  transition: opacity 760ms cubic-bezier(.4, 0, .2, 1), transform 760ms cubic-bezier(.4, 0, .2, 1), filter 760ms ease;
 }
-.rf-intro-screen[data-phase="leave"] { opacity: 0; pointer-events: none; }
-.rf-intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rf-intro-screen[data-phase="leave"] { opacity: 0; transform: scale(1.04); filter: blur(6px); pointer-events: none; }
+.rf-intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 900ms ease; }
+.rf-intro-canvas[data-ready="true"] { opacity: 1; }
+.rf-intro-screen[data-phase="arrive"]::after {
+  content: ""; position: absolute; left: 50%; top: 56%; width: 2.2rem; height: 2.2rem; margin: -1.1rem;
+  border-radius: 50%; border: 3px solid var(--rf-line-strong); border-top-color: var(--rf-tape);
+  animation: rf-spin 900ms linear infinite;
+}
+@keyframes rf-spin { to { transform: rotate(1turn); } }
 .rf-wordmark {
   position: absolute;
   z-index: 1;
@@ -51,7 +58,31 @@
   pointer-events: none;
   transition: opacity 500ms ease, transform 900ms cubic-bezier(.2, .7, .1, 1);
 }
-.rf-intro-screen[data-phase="explode"] .rf-wordmark { opacity: 0.18; transform: translateY(-0.4rem) scale(0.98); }
+.rf-intro-screen[data-phase="arrive"] .rf-wordmark { opacity: 0; transform: translateY(0.8rem); }
+.rf-intro-screen[data-phase="explode"] .rf-wordmark,
+.rf-intro-screen[data-phase="wait"] .rf-wordmark,
+.rf-intro-screen[data-phase="leave"] .rf-wordmark { opacity: 0.16; transform: translateY(-0.4rem) scale(0.98); }
+.rf-intro-tag {
+  position: absolute; z-index: 1; left: 1rem; right: 1rem; margin: 0;
+  top: calc(clamp(1.5rem, 8vh, 5.5rem) + clamp(3rem, 10.5vw, 9.5rem) * 0.9 + 0.9rem);
+  text-align: center; font-size: clamp(0.95rem, 1.6vw, 1.15rem); color: var(--rf-ink-2); pointer-events: none;
+  transition: opacity 500ms ease 150ms;
+}
+.rf-intro-screen:not([data-phase="spin"]) .rf-intro-tag { opacity: 0; transition-delay: 0ms; }
+.rf-intro-skip {
+  position: absolute; z-index: 2; top: max(0.75rem, env(safe-area-inset-top)); right: max(0.75rem, env(safe-area-inset-right));
+  min-height: 44px; padding: 0 1rem; border: 1px solid transparent; border-radius: 999px; background: #ffffffb3;
+  color: var(--rf-ink-2); font: 600 0.92rem/1 var(--rf-font); cursor: pointer; backdrop-filter: blur(6px);
+  transition: background 160ms ease, opacity 300ms ease;
+}
+.rf-intro-skip:hover { background: #fff; color: var(--rf-ink); }
+.rf-intro-skip:focus-visible { outline: 3px solid var(--rf-focus); outline-offset: 2px; }
+.rf-intro-skip:disabled { opacity: 0; pointer-events: none; }
+.rf-intro-status {
+  position: absolute; z-index: 1; left: 0; right: 0; bottom: clamp(1.5rem, 8vh, 4.5rem); margin: 0; min-height: 1.4em;
+  text-align: center; font-weight: 600; color: var(--rf-ink-2);
+}
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .rf-explode {
   position: absolute;
   z-index: 1;
@@ -73,6 +104,23 @@
 .rf-explode:hover { background: #262d36; }
 .rf-explode:focus-visible { outline: 3px solid var(--rf-tape); outline-offset: 4px; }
 .rf-explode:disabled { opacity: 0; cursor: default; }
+.rf-intro-screen[data-phase="arrive"] .rf-explode { opacity: 0; pointer-events: none; }
+@media (max-width: 36rem) {
+  .rf-explode { width: min(20rem, calc(100% - 2.5rem)); padding-block: 1.05rem; bottom: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem)); }
+  .rf-wordmark { top: clamp(3.5rem, 11vh, 5rem); }
+}
+
+/* Workshop arrival after the intro: panels rise in, staggered, as the studio fades away. */
+.rf-entering .rf-topbar, .rf-entering .rf-stagewrap, .rf-entering .rf-sidebar, .rf-entering .rf-inspector {
+  animation: rf-rise 700ms cubic-bezier(.2, .7, .1, 1) both;
+}
+.rf-entering .rf-stagewrap { animation-delay: 60ms; }
+.rf-entering .rf-sidebar { animation-delay: 160ms; }
+.rf-entering .rf-inspector { animation-delay: 240ms; }
+@keyframes rf-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rf-app .rf-brand-btn { all: unset; flex: none; display: inline-flex; cursor: pointer; border-radius: 6px; }
+.rf-app .rf-brand-btn:hover .rf-brand { color: var(--rf-tape-deep); }
+.rf-app .rf-brand-btn:focus-visible { outline: 3px solid var(--rf-focus); outline-offset: 3px; }
 
 /* ---------- App shell ---------- */
 .rf-app {
@@ -376,7 +424,19 @@
 @media (max-width: 36rem) {
   .rf-stagehint, .rf-legend { display: none; }
   .rf-topactions .rf-quiet { padding-inline: 0.4rem; }
+  /* Phones: brand and build picker get their own row so neither collides with the actions. */
+  .rf-topbar { grid-template-columns: minmax(0, 1fr); row-gap: 0.5rem; }
+  .rf-topbar-id { justify-content: space-between; }
+  .rf-app .rf-buildpick { flex: 0 1 auto; }
+  .rf-topactions { justify-content: space-between; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rf-intro-screen, .rf-wordmark, .rf-explode, .rf-meter span { transition: none; }
+  .rf-intro-screen, .rf-wordmark, .rf-explode, .rf-meter span, .rf-intro-canvas, .rf-intro-tag { transition: none; }
+  .rf-intro-screen[data-phase="leave"] { transform: none; filter: none; }
+  .rf-entering .rf-topbar, .rf-entering .rf-stagewrap, .rf-entering .rf-sidebar, .rf-entering .rf-inspector { animation: none; }
+  .rf-intro-screen[data-phase="arrive"]::after { animation-duration: 2.4s; }
 }
+
+/* ---------- App-level wrappers ---------- */
+.rf-shell { display: contents; }
+.rf-loading { margin: 0; min-height: 100vh; display: grid; place-items: center; font: 600 1rem var(--rf-font); color: var(--rf-muted); background: var(--rf-paper); }
