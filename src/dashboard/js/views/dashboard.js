@@ -56,7 +56,7 @@ export async function render(root, ctx) {
 .v-dash .tpl:hover{border-color:var(--blue);box-shadow:var(--sh)}
 .v-dash .tpl:focus-within{border-color:var(--blue)}
 .v-dash .tpl .thumb{grid-row:span 3;width:72px;height:72px;padding:6px;border-radius:var(--r-sm);background:var(--blue-50)}
-.v-dash .tpl h2,.v-dash .tpl h3{margin:0;font-size:1.05rem}
+.v-dash .tpl h2,.v-dash .tpl h3,.v-dash .tpl h4{margin:0;font-size:1.05rem}
 .v-dash .tpl p{margin:0;color:var(--muted);font-size:.875rem;line-height:1.45}
 .v-dash .tpl .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .v-dash .tpl .use{margin-left:auto}
@@ -133,16 +133,16 @@ export async function render(root, ctx) {
   const tplCard = (t, h = 'h3') => `<article class="tpl">${aircraft(t, { size: 72 })}
     <${h}>${esc(t.name)}</${h}><p>${esc(t.blurb)}</p>
     <div class="row"><span class="badge badge-level">${esc(LEVEL[t.level] || t.level)}</span>${t.category !== 'drone' ? `<span class="badge badge-level">${esc(CATEGORY[t.category] || t.category)}</span>` : ''}
-    <button type="button" class="btn btn-sm use" data-tpl="${esc(t.id)}">Use this build<span class="sr-only">: ${esc(t.name)}</span></button></div></article>`;
+    <button type="button" class="btn btn-sm use" data-tpl="${esc(t.id)}" aria-label="Use this build: ${esc(t.name)}">Use this build</button></div></article>`;
 
   function templates(withRecommended) {
     const rec = TEMPLATES.filter(t => t.recommended).sort((a, b) => (a.id === 'tpl-whoop' ? -1 : b.id === 'tpl-whoop' ? 1 : 0));
     const rest = TEMPLATES.filter(t => !t.recommended);
     const drones = rest.filter(t => t.category === 'drone'), groundV = rest.filter(t => t.category !== 'drone');
-    return `${withRecommended ? `<div class="tpls">${rec.map(tplCard).join('')}</div>` : ''}
+    return `${withRecommended ? `<div class="tpls">${rec.map(t => tplCard(t)).join('')}</div>` : ''}
       <details class="more"><summary>${icon('arrow', 16)}More starter builds (${rest.length})</summary>
-        ${drones.length ? `<h3>Drones</h3><div class="tpls">${drones.map(tplCard).join('')}</div>` : ''}
-        ${groundV.length ? `<h3>Ground vehicles</h3><div class="tpls">${groundV.map(tplCard).join('')}</div>` : ''}
+        ${drones.length ? `<h3>Drones</h3><div class="tpls">${drones.map(t => tplCard(t, 'h4')).join('')}</div>` : ''}
+        ${groundV.length ? `<h3>Ground vehicles</h3><div class="tpls">${groundV.map(t => tplCard(t, 'h4')).join('')}</div>` : ''}
       </details>`;
   }
 
