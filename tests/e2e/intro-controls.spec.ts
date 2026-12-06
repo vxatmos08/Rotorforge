@@ -5,6 +5,13 @@ import { testIds } from '../../src/contracts';
 // Runs after the main suite (see playwright.config.ts) so these extra WebGL pages
 // never compete with the viewer-budget checks for CPU.
 
+// Returning visitor: skip the dashboard's first-visit welcome tour.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('rotorforge.v1', JSON.stringify({ onboarded: true })); } catch { /* storage blocked */ } });
+});
+
+const dashboard = (page: Page) => page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link', { name: 'Dashboard' });
+
 function trackErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -12,19 +19,23 @@ function trackErrors(page: Page) {
   return errors;
 }
 
-test('the intro can be skipped with the button or Escape, and replayed from the workshop', async ({ page }) => {
+test('the intro can be skipped with the button or Escape, and replayed from the dashboard', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Skip intro' }).click();
-  await expect(page.getByTestId(testIds.viewer)).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: 'Rotorforge', level: 1 })).toHaveCount(0, { timeout: 15_000 });
-  await expect(page).toHaveURL(/#workshop$/);
+  await expect(dashboard(page)).toBeVisible();
+  await expect(page).toHaveURL(/#dashboard$/);
 
-  await page.getByRole('button', { name: 'Rotorforge, replay the intro' }).click();
+  await page.getByRole('button', { name: 'Replay intro' }).first().click();
   await expect(page.getByRole('button', { name: 'Explode', exact: true })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('heading', { name: 'Rotorforge', level: 1 })).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.getByTestId(testIds.viewer)).toBeVisible();
+  await expect(dashboard(page)).toBeVisible();
+
+  // The detailed assembly workshop lives on as the dashboard's Flight lab.
+  await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link', { name: 'Flight lab' }).click();
+  await expect(page.getByTestId(testIds.viewer)).toBeVisible({ timeout: 15_000 });
   expect(errors).toEqual([]);
 });
 
@@ -36,7 +47,7 @@ test.describe('with reduced motion', () => {
     const explode = page.getByRole('button', { name: 'Explode', exact: true });
     await expect(explode).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page.getByTestId(testIds.viewer)).toBeVisible({ timeout: 10_000 });
+    await expect(dashboard(page)).toBeVisible({ timeout: 10_000 });
     await expect(page.getByRole('heading', { name: 'Rotorforge', level: 1 })).toHaveCount(0, { timeout: 5_000 });
     expect(errors).toEqual([]);
   });
@@ -51,7 +62,8 @@ test.describe('on a phone', () => {
     await expect(explode).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await explode.tap();
-    await expect(page.getByTestId(testIds.viewer)).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('navigation', { name: 'Main mobile' }).getByRole('link', { name: 'Dashboard' })).toBeVisible({ timeout: 15_000 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(errors).toEqual([]);
   });
 });

@@ -24,7 +24,7 @@
 - Build 2 Wave 5 added the manual cockpit switch, gamepad release mapping, virtual FPV, the landing marker, payload motion and mass telemetry. Build 2 and Build 1 cockpit suites passed all seven tests.
 - The Build 2 automated gate passed `npm run verify`: strict typecheck, 68 unit tests, 71 acceptance checks and eight Chromium smoke tests against the production build. Headless acceptance verified an on-target drop and controlled landing. Chromium exercised the guided bench and worker-backed manual release.
 - Build 2's heavier aircraft uses a 40 mm aft-pack displacement and a 0.050 N·m torque pulse in the fault and recovery tests. The reference bands and outcome thresholds stayed fixed.
-- The opening screen now arrives with a camera swing, explodes inside-out with staggered parts, draws the harness wire by wire and hands over to a staggered workshop entrance once the lazily loaded workshop chunk is ready. Skip intro, Escape and the workshop wordmark (replay) are available; reduced motion renders a still frame and crossfades. `npm run verify` passed: 68 unit tests, 71 acceptance checks, production build and 12 Chromium smoke tests, with the intro-controls project running after the budgeted workshop suite.
+- The intro (camera swing, inside-out explode, wire-by-wire harness; Skip, Escape, replay; reduced motion) now opens the integrated RotorForge dashboard in `src/dashboard` (projects, catalog, 3D build, compatibility, worker-sandboxed simulation, learn, export). The original workshop and cockpit are its Flight lab at #workshop (`src/app/lab.tsx`). `npm run verify` passed: 68 unit, 71 acceptance, build and 12 smoke tests.
 
 ## Next
 
