@@ -22,6 +22,7 @@ RotorForge is a browser-based 3D platform for designing and simulating drones, w
 
 - The dashboard holds accounts and projects (create or join), the project library, the parts catalog, the 3D build canvas, simulation, export and learning content.
 - The Flight lab (`#workshop`) adds the detailed reference builds: guided assembly, wiring, bench tests and a worker-backed 6DOF flight simulator.
+- **Build and the Flight lab are different jobs, joined in one flow:** design in Build, then "Assemble in Flight lab" brings that design onto the bench (fit, wire, bench-test, fly), then test it in Simulate or ship it with Export. The bench starts empty. Because the lab has hand-made 3D parts and wiring for its 5-inch and 7-inch quads only, a design opens as the nearest lab quad with a "your parts and the lab's" list; other sizes and ATV/UTV builds are told plainly they are not in the lab yet.
 
 Success means a visitor understands why a build works or fails before building it for real, and can carry the design into real tools.
 

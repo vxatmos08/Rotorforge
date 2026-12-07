@@ -2,6 +2,7 @@ import { esc, css, icon, fmt, toast } from '../ui.js';
 import { newProjectModal } from './library.js';
 import { TEMPLATES, getPart } from '../data/parts.js';
 import { aircraft, thumbCss } from '../thumb.js';
+import { labMatch } from '../labmatch.js';
 
 const partCount = p => Object.entries(p.parts || {}).reduce((n, [k, v]) => n + (k === 'sensors' ? (v || []).length : v ? 1 : 0), 0);
 const partIds = p => new Set(Object.values(p.parts || {}).flat().filter(Boolean));
@@ -54,6 +55,8 @@ export async function render(root, ctx) {
 .v-dash .lab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center}
 .v-dash .lab p{margin:6px 0 0;color:var(--muted);max-width:60ch}
 .v-dash .lab .acts{margin:0}
+.v-dash .lab .lab-miss{display:flex;gap:8px;align-items:flex-start;font-size:.875rem}
+.v-dash .lab .lab-miss .ic{flex:none;margin-top:2px}
 .v-dash .tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
 .v-dash .tpl{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:4px 14px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:border-color .15s,box-shadow .15s}
 .v-dash .tpl:hover{border-color:var(--blue);box-shadow:var(--sh)}
@@ -255,13 +258,17 @@ export async function render(root, ctx) {
     const recent = s.projects.filter(x => x.id !== p?.id).sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 4);
     const flownSafe = !!p?.simRuns?.length && !p.exportedAt;
 
+    const labFit = labMatch(p);
     el.innerHTML = `
 ${p ? heroFor(p) : emptyHero()}
 
 <section class="card lab" aria-labelledby="lh">
-  <div><h2 id="lh">Learn by doing in the Flight lab</h2>
-  <p>Assemble a real 5-inch quad part by part, wire it, bench-test it, then fly it in a 3D simulator. Every step explains why.</p></div>
-  <div class="acts"><button type="button" class="btn" data-go="workshop">${icon('rotor', 18)}Open the Flight lab</button><button type="button" class="btn btn-ghost" data-go="learn">${icon('book', 18)}Read the guides</button></div>
+  <div><h2 id="lh">Then put it together in the Flight lab</h2>
+  <p>Build is where you design. The Flight lab is where you assemble that design on a 3D workbench: fit each part, wire it, bench-test it, then fly it. Every step explains why.</p>
+  ${p && !labFit.ok ? `<p class="lab-miss">${icon('info', 16)}<span>${esc(labFit.reason)}</span></p>` : ''}</div>
+  <div class="acts">${p && labFit.ok
+    ? `<button type="button" class="btn" data-lab>${icon('rotor', 18)}Assemble ${esc(p.name.length > 24 ? 'this build' : p.name)}</button>`
+    : `<button type="button" class="btn" data-go="workshop">${icon('rotor', 18)}Open the Flight lab</button>`}<button type="button" class="btn btn-ghost" data-go="learn">${icon('book', 18)}Read the guides</button></div>
 </section>
 
 <section aria-labelledby="th">
@@ -282,9 +289,10 @@ ${recent.length ? `<section aria-labelledby="rh"><div class="sec-head"><h2 id="r
   }
 
   const onClick = e => {
-    const b = e.target.closest('[data-new],[data-go],[data-tpl],[data-open],[data-dup]');
+    const b = e.target.closest('[data-new],[data-go],[data-tpl],[data-open],[data-dup],[data-lab]');
     if (!b) return;
     if (b.dataset.go) ctx.go(b.dataset.go);
+    else if (b.hasAttribute('data-lab') && store.get().currentId) { store.sendToLab(store.get().currentId); ctx.go('workshop'); }
     else if ('new' in b.dataset) newProjectModal(ctx);
     else if ('dup' in b.dataset) { const c = store.duplicateProject(store.get().currentId); if (c) toast(`Duplicated as “${c.name}”`, 'ok'); }
     else if (b.dataset.tpl) { const t = TEMPLATES.find(x => x.id === b.dataset.tpl); if (t) newFrom(t); }

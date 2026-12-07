@@ -12,6 +12,7 @@ const defaults = () => ({
   projects: [],            // see CONTRACT.md "Project"
   currentId: null,
   learned: [],             // part ids / topic ids the user opened "Learn more" on
+  labProjectId: null,      // project currently on the Flight lab bench (null = empty bench)
 });
 
 let state = Object.assign(defaults(), load() || {});
@@ -54,7 +55,7 @@ export const store = {
   },
   deleteProject(id) {
     const projects = state.projects.filter(p => p.id !== id);
-    state = { ...state, projects, currentId: state.currentId === id ? (projects[0]?.id || null) : state.currentId };
+    state = { ...state, projects, currentId: state.currentId === id ? (projects[0]?.id || null) : state.currentId, labProjectId: state.labProjectId === id ? null : state.labProjectId };
     emit();
   },
   duplicateProject(id) {
@@ -72,5 +73,7 @@ export const store = {
     const projects = state.projects.map(p => (p.id === id ? { ...p, exportedAt: Date.now() } : p));
     state = { ...state, projects }; emit();
   },
+  // Put a project on the Flight lab bench (and make it the current project).
+  sendToLab(id) { this.set({ labProjectId: id, currentId: id }); },
   markLearned(id) { if (!state.learned.includes(id)) this.set({ learned: [...state.learned, id] }); },
 };

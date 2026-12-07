@@ -4,6 +4,17 @@ import { testIds } from '../../src/contracts';
 import { build } from '../../src/data/build2';
 import { assemblyOrder } from '../acceptance/build2-fixtures';
 
+// The Flight lab starts with an empty bench; put the 5-inch starter on it so these tests reach the workshop directly.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    if (localStorage.getItem('rotorforge.v1')) return;
+    const parts = { frame: 'frame-fs5', motor: 'motor-2207', prop: 'prop-5x3', esc: 'esc-45a', fc: 'fc-f7', battery: 'bat-6s-1500', camera: 'cam-digital-fpv', sensors: [] };
+    const project = { id: 'lab5', name: '5" Freestyle FPV', category: 'drone', template: 'tpl-fpv5', createdAt: 1, updatedAt: 1, owner: 'guest', members: ['guest'], shareCode: 'LAB005', parts, payloadG: 0, code: null, simRuns: [], notes: '' };
+    localStorage.setItem('rotorforge.v1', JSON.stringify({ onboarded: true, projects: [project], currentId: 'lab5', learned: [], labProjectId: 'lab5' }));
+  });
+});
+
+
 const integratedBudget = { drawCalls: 330, triangles: 65_000 };
 const prohibitedAsset = /\.(avif|bmp|gif|ico|jpe?g|png|svg|tiff?|webp|bin|dae|fbx|glb|gltf|obj|ply|stl|usd[az]?)$/i;
 const currency = /[$₹€£¥₩₽]\s*\d|\b(?:USD|INR|EUR|GBP|JPY|CAD|AUD|CNY)\s*\d|\d\s*(?:USD|INR|EUR|GBP|JPY|CAD|AUD|CNY)\b/i;

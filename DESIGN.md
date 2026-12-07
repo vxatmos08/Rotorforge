@@ -160,12 +160,12 @@ components:
 RotorForge has two places, and they share one temperament.
 
 - **The Flight Manual** is the dashboard: catalog, builder, simulation, export and learning. It's a well-made technical manual that is friendly to beginners. Clear-Sky Blue on cool white paper, generous headings, numbers set large, and every result explained in plain words. It should feel like the most trustworthy page in the hobby.
-- **The Open Workbench** is the opening screen and the Flight lab. It's a tidy, well-lit studio bench in neutral greys and near-black ink, with Bench Tape Amber marking what to do next. Here the aircraft is the hero: it turns, explodes into parts, and gets assembled and flown.
+- **The Open Workbench** is the opening screen and the 3D stage inside the Flight lab. It's a tidy, well-lit studio bench in neutral greys and near-black ink. Here the aircraft is the hero: it turns, explodes into parts, and gets assembled and flown. The Flight lab's chrome around the stage (top bar, step nav, panels, inspector, cockpit panels) belongs to the manual and uses the core system: Clear-Sky Blue, Plus Jakarta Sans / Inter.
 
 The mood is calm, precise and encouraging. Density is moderate: room to breathe for beginners and students, with no wasted chrome for hobbyists. Surfaces carry a soft lift. The interface never changes its appearance on its own: the theme is light, stable, and switched only by a deliberate choice.
 
 **Key Characteristics:**
-- Blue and white in the manual, neutral studio grey and ink on the bench; each place keeps its own palette.
+- Blue and white in the manual and all UI chrome, including the Flight lab's; neutral studio grey and ink only on the intro and inside the 3D stage.
 - Large, confident numerals for build stats, always paired with a label and with any estimate made clear.
 - Soft ambient shadows; the primary blue buttons glow a little.
 - Gently rounded rectangles (10–14px), pills for chips and badges.
@@ -174,7 +174,7 @@ The mood is calm, precise and encouraging. Density is moderate: room to breathe 
 
 ## Colors
 
-A bright, airy blue over cool paper for the manual, and warm-neutral studio greys with an amber tape accent for the bench.
+A bright, airy blue over cool paper for the manual, and warm-neutral studio greys for the bench (the intro and the 3D stage).
 
 ### Primary
 - **Clear-Sky Blue** (`clear-sky-blue`): the single action colour of the manual. It's used for primary buttons, selected chips, the active nav item, links, focus rings and the brand mark. Calm and open, it ties to flight and to the blue-and-white brief.
@@ -183,7 +183,7 @@ A bright, airy blue over cool paper for the manual, and warm-neutral studio grey
 - **Night Navy** (`night-navy`): toast backgrounds and the dark end of the brand-mark gradient (Clear-Sky Blue → Night Navy).
 
 ### Secondary
-- **Bench Tape Amber** (`bench-tape-amber`): the Open Workbench's accent. It marks the current step, highlights and things to do next in the Flight lab, like coloured tape on a real bench. **Bench Tape Deep** (`bench-tape-deep`) is its text-safe partner, and **Bench Tape Wash** (`bench-tape-wash`) its tint.
+- **Bench Tape Amber** (`bench-tape-amber`): lives only inside the 3D scene (the selected model label) and the intro (its loading spinner and the Explode focus ring). It is no longer a UI accent: the Flight lab chrome marks the next step, selection and pressed states with Clear-Sky Blue and Clear-Sky Wash. **Bench Tape Deep** (`bench-tape-deep`) is its text-safe partner, and **Bench Tape Wash** (`bench-tape-wash`) its tint.
 
 ### Neutral
 - **Manual Ink** (`manual-ink`): headings and body text in the manual.
@@ -195,10 +195,10 @@ A bright, airy blue over cool paper for the manual, and warm-neutral studio grey
 - **Bench Paper**, **Bench Sunk**, **Bench Line**, **Bench Line Strong**: studio floor, recessed panels and dividers on the bench.
 
 ### Status
-- **Go Green**, **Caution Amber** and **Stop Red** (each with a wash): compatibility and simulation outcomes, toasts and status badges in the manual. **Bench Go** and **Bench Stop** do the same job on the bench.
+- **Go Green**, **Caution Amber** and **Stop Red** (each with a wash): compatibility and simulation outcomes, toasts and status badges in the manual. The Flight lab and cockpit use these too, with text-safe inks on the washes and a full border or leading dot, never a side stripe. **Bench Go** and **Bench Stop** are reserved for the bench palette.
 
 ### Named Rules
-**The One Blue Rule.** Clear-Sky Blue is the only action colour in the manual. Other hues appear only as status (green, amber, red) or as Bench Tape Amber on the bench, never as decoration.
+**The One Blue Rule.** Clear-Sky Blue is the only action colour in the manual. This includes the Flight lab chrome (Fly is solid Clear-Sky Blue). Other hues appear only as status (green, amber, red) or inside the 3D stage, never as decoration.
 
 **The Status-Means-Status Rule.** Green, amber and red mean "works", "check this" and "broken". Never use them for categories such as skill level or vehicle type.
 
@@ -227,13 +227,13 @@ A bright, airy blue over cool paper for the manual, and warm-neutral studio grey
 ### Named Rules
 **The Numbers-Speak Rule.** Build figures are set in Stat type, larger than the text around them, and always come with a label. When a figure is an estimate, the label says so.
 
-**The Wordmark-Stays-Home Rule.** Wide Archivo display type belongs to the bench (the intro and the Flight lab). The manual uses Plus Jakarta Sans for headings.
+**The Wordmark-Stays-Home Rule.** Wide Archivo display type belongs to the intro wordmark and Explode pill. The Flight lab chrome uses Plus Jakarta Sans for headings and Inter for UI text. The manual uses Plus Jakarta Sans for headings.
 
 ## Layout
 
 - **Manual (desktop):** a two-column shell, with a 252px sticky sidebar on Sheet White beside the content column. Content is padded `28px clamp(16px, 3vw, 40px) 56px` and capped at 1400px wide. Pages stack cards in responsive grids with 8–20px gaps (8px and 10px are the most common).
 - **Manual (≤760px):** the sidebar becomes a top bar plus a fixed bottom tab bar on Sheet White with a hairline top border. Tab items are at least 48px tall and the bar scrolls sideways. Content padding tightens.
-- **Bench:** a full-viewport studio. On the intro, the canvas fills the screen, the wordmark sits centred near the top, and the Explode pill sits centred near the bottom, both clamped to the viewport and the safe areas. The Flight lab uses its own top bar (`3.6rem`) and stacked steps divided by bench lines, with no page padding from the manual.
+- **Bench:** a full-viewport studio. On the intro, the canvas fills the screen, the wordmark sits centred near the top, and the Explode pill sits centred near the bottom, both clamped to the viewport and the safe areas. The Flight lab sits inside the dashboard shell with its own top bar (`3.6rem`, two rows below `80rem` when the step nav wraps) and stacked steps divided by hairlines; only its 3D stage keeps the studio backdrop, grid, part and wire colours.
 
 Rhythm runs on a 4px base: 4, 8, 12, 20, 28.
 
@@ -246,7 +246,7 @@ The system uses a soft lift: surfaces are gently raised from the paper by low-co
 - **Floating** (`0 12px 40px rgba(11,27,63,.18)`): modals and toasts.
 - **Primary glow** (`0 4px 14px rgba(31,94,255,.35)`, and `0 6px 18px rgba(31,94,255,.45)` on hover): primary buttons and the brand mark.
 - **Focus ring** (`0 0 0 3px rgba(31,94,255,.35)`, plus a 2px Clear-Sky Blue outline): keyboard focus in the manual.
-- **Bench shadow** (`0 1px 2px #14181d0f, 0 8px 24px #14181d14`): panels in the Flight lab. The Explode pill uses `0 10px 30px #14181d33`.
+- **Bench shadow** (`0 1px 2px #14181d0f, 0 8px 24px #14181d14`): the bench palette's shadow. Flight lab panels now use the core card shadow. The Explode pill uses `0 10px 30px #14181d33`.
 - **Modal backdrop:** Night Navy at 55% with a 3px blur.
 
 ### Named Rules
@@ -320,4 +320,4 @@ The Open Workbench's front door. A 3D aircraft turns on a studio floor that runs
 - **Don't** introduce hues outside the blue family, the status colours and Bench Tape Amber. No purple gradients, no gradient text.
 - **Don't** use status colours to encode categories such as skill level or vehicle type (The Status-Means-Status Rule).
 - **Don't** use coloured side stripes on cards, toasts or callouts; use a tint, a dot or an icon.
-- **Don't** bring wide Archivo display type into the manual, or the manual's blue chrome onto the bench.
+- **Don't** bring wide Archivo display type into the manual or the Flight lab chrome, or amber tape into UI chrome; keep the bench palette inside the intro and the 3D stage.

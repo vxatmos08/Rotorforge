@@ -68,6 +68,17 @@ export interface WorkshopProps {
   readonly onFly: (assembly: AssemblyState) => void;
   /** Optional: replays the opening screen. The workshop keeps its state while it plays. */
   readonly onReplayIntro?: () => void;
+  /** Optional: the dashboard project this bench stands in for, with the user's own part names per slot. */
+  readonly linked?: LabLink;
+  /** Optional: where to go once the build is finished and flown (for example Simulate and Export). */
+  readonly nextSteps?: readonly { readonly label: string; readonly href: string }[];
+  /** Optional: clears the bench so another project can be brought in. */
+  readonly onChangeBuild?: () => void;
+}
+
+export interface LabLink {
+  readonly projectName: string;
+  readonly parts: readonly { readonly slot: string; readonly label: string; readonly yours: string }[];
 }
 
 /** src/workshop/index.ts exports `Workshop`. */

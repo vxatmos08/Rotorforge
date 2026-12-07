@@ -1,25 +1,12 @@
-/* Shares the workshop palette: light work surfaces around a dark flight viewport. */
+/* Shares the Flight lab tokens (dashboard system, set in workshop/styles.css) around a dark flight viewport. */
 .rf-flight {
-  --rf-paper: #eef1f4;
-  --rf-surface: #ffffff;
-  --rf-sunk: #f5f7f9;
-  --rf-ink: #16202b;
-  --rf-muted: #5b6774;
-  --rf-line: #d6dce3;
-  --rf-line-strong: #b9c2cc;
-  --rf-tape: #f0a81c;
-  --rf-tape-deep: #9a6400;
-  --rf-tape-wash: #fdf1d8;
-  --rf-go: #23784a;
-  --rf-go-wash: #e3f2e9;
-  --rf-stop: #b4322a;
   min-height: 100vh;
   max-width: 96rem;
   margin-inline: auto;
   padding: clamp(0.9rem, 2.4vw, 2rem);
   color: var(--rf-ink);
   background: var(--rf-paper);
-  font: 400 0.9375rem/1.5 'Archivo Variable', 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: 400 15px/1.55 var(--rf-font);
   font-variant-numeric: tabular-nums;
   color-scheme: light;
 }
@@ -28,59 +15,61 @@
 .rf-flight-header { justify-content: space-between; margin-bottom: 1.25rem; }
 .rf-flight-title { display: flex; align-items: center; gap: 1rem; }
 .rf-flight-brand {
-  padding: 0.15rem 0.6rem 0.2rem;
-  background: var(--rf-tape);
-  font-weight: 800;
-  font-stretch: 125%;
-  font-size: 0.9rem;
-  transform: rotate(-1.5deg);
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--rf-accent-wash);
+  color: var(--rf-accent-deep);
+  font: 700 0.78rem/1.4 var(--rf-font-h);
 }
-.rf-flight h1 { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 750; font-stretch: 112%; letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
-.rf-flight h2 { font-size: 1.1rem; font-weight: 700; margin: 0 0 0.6rem; }
+.rf-flight h1 { font: 800 clamp(1.55rem, 1rem + 2vw, 2.1rem)/1.2 var(--rf-font-h); letter-spacing: -0.015em; color: var(--rf-ink); margin: 0; }
+.rf-flight h2 { font: 700 1.05rem/1.2 var(--rf-font-h); color: var(--rf-ink); margin: 0 0 0.6rem; }
 .rf-flight p { margin: 0.4rem 0; }
 .rf-flight-header p { margin: 0.1rem 0 0; color: var(--rf-muted); }
 .rf-flight-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(18rem, 23rem); align-items: start; gap: 1rem; }
 .rf-flight-main, .rf-flight-sidebar { display: grid; gap: 0.9rem; min-width: 0; }
 .rf-flight-actions > span { margin-left: auto; color: var(--rf-muted); font-size: 0.8rem; }
-.rf-flight-panel { padding: 1rem 1.1rem; border: 1px solid var(--rf-line); border-radius: 0.75rem; background: var(--rf-surface); }
-.rf-flight-panel label { display: block; margin-block: 0.5rem; font-size: 0.85rem; font-weight: 550; color: var(--rf-muted); }
+.rf-flight-panel { padding: 1rem 1.1rem; border: 1px solid var(--rf-line); border-radius: var(--rf-r); background: var(--rf-surface); box-shadow: var(--rf-shadow); }
+.rf-flight-panel label { display: block; margin-block: 0.5rem; font-size: 0.875rem; font-weight: 500; color: var(--rf-muted); }
 .rf-flight-panel dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.5rem; margin: 0; }
-.rf-flight-panel dl > div { padding: 0.55rem 0.7rem; border-radius: 0.55rem; background: var(--rf-sunk); }
-.rf-flight-panel dt { color: var(--rf-muted); font-size: 0.78rem; font-weight: 550; }
-.rf-flight-panel dd { margin: 0.1rem 0 0; font-size: 1.2rem; font-weight: 650; font-stretch: 106%; }
-.rf-flight-viewport { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 0.75rem; background: #1d242c; }
+.rf-flight-panel dl > div { padding: 0.55rem 0.7rem; border-radius: var(--rf-r-sm); background: var(--rf-sunk); border: 1px solid var(--rf-line); }
+.rf-flight-panel dt { color: var(--rf-muted); font-size: 0.78rem; font-weight: 500; }
+.rf-flight-panel dd { margin: 0.1rem 0 0; font: 700 1.25rem/1.2 var(--rf-font-h); letter-spacing: -0.015em; }
+.rf-flight-viewport { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--rf-r); background: #1d242c; }
 .rf-flight-viewport canvas { width: 100%; height: 100%; display: block; }
 .rf-flight-overlay, .rf-flight-osd { position: absolute; inset: 0; pointer-events: none; }
 .rf-flight .rf-flight-overlay { display: grid; place-items: center; margin: 0; color: #e6ebf0; background: #1d242c; }
-.rf-flight-osd { display: flex; align-items: center; justify-content: space-between; padding: 5%; color: #fff; font: 700 1.05rem 'Archivo Variable', sans-serif; text-shadow: 0 1px 4px #000a; }
+.rf-flight-osd { display: flex; align-items: center; justify-content: space-between; padding: 5%; color: #fff; font: 700 1.05rem var(--rf-font-h); text-shadow: 0 1px 4px color-mix(in srgb, var(--navy, #0b1b3f) 70%, transparent); }
 .rf-flight button, .rf-flight select, .rf-flight input[type="number"] {
-  min-height: 2.35rem;
-  padding: 0.4rem 0.75rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.8rem;
   color: inherit;
   background: var(--rf-surface);
-  border: 1px solid var(--rf-line-strong);
-  border-radius: 0.5rem;
+  border: 1px solid var(--rf-line);
+  border-radius: var(--rf-r-sm);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
-.rf-flight button { font-weight: 550; }
+.rf-flight button { font-weight: 600; transition: background 150ms ease, border-color 150ms ease; }
 .rf-flight select { max-width: 100%; }
-.rf-flight button:not(:disabled):hover { border-color: var(--rf-ink); }
-.rf-flight button:disabled { opacity: 0.45; cursor: not-allowed; }
-.rf-flight button[aria-pressed="true"] { background: var(--rf-tape-wash); border-color: var(--rf-tape-deep); }
+.rf-flight button:not(:disabled):hover { border-color: var(--rf-accent); }
+.rf-flight button:disabled { opacity: 0.5; cursor: not-allowed; }
+.rf-flight button[aria-pressed="true"] { background: var(--rf-accent-wash); border-color: var(--rf-accent); color: var(--rf-accent-deep); }
 .rf-flight button:not(:disabled), .rf-flight summary { cursor: pointer; }
-.rf-flight :focus-visible { outline: 2px solid #2f6fdf; outline-offset: 2px; }
-.rf-flight .rf-flight-arm { min-width: 6.5rem; background: var(--rf-tape); border-color: var(--rf-tape); font-weight: 700; }
-.rf-flight .rf-flight-arm[aria-pressed="true"] { background: var(--rf-ink); border-color: var(--rf-ink); color: #fff; }
-.rf-flight-howto { margin: 0 0 0.9rem; padding: 0.7rem 0.9rem 0.7rem 2rem; border-radius: 0.55rem; background: var(--rf-sunk); font-size: 0.86rem; }
+.rf-flight :focus-visible { outline: 2px solid var(--rf-focus); outline-offset: 2px; }
+.rf-flight .rf-flight-arm { min-width: 6.5rem; background: var(--rf-accent); border-color: var(--rf-accent); color: #fff; }
+.rf-flight .rf-flight-arm:not(:disabled):hover { background: var(--rf-accent-deep); border-color: var(--rf-accent-deep); }
+.rf-flight .rf-flight-arm[aria-pressed="true"] { background: var(--navy, #0b1b3f); border-color: var(--navy, #0b1b3f); color: #fff; }
+.rf-flight-howto { margin: 0 0 0.9rem; padding: 0.7rem 0.9rem 0.7rem 2rem; border-radius: var(--rf-r-sm); background: var(--rf-sunk); font-size: 0.875rem; }
 .rf-flight-howto li + li { margin-top: 0.15rem; }
-.rf-flight-state { margin-top: 0.6rem; padding: 0.45rem 0.7rem; border-radius: 0.5rem; background: var(--rf-sunk); border-left: 3px solid var(--rf-line-strong); font-size: 0.88rem; }
+.rf-flight-state { margin-top: 0.6rem; padding: 0.5rem 0.75rem; border-radius: var(--rf-r-sm); background: var(--rf-sunk); border: 1px solid var(--rf-line); font-size: 0.875rem; }
 .rf-flight-state p { margin: 0.1rem 0; }
-.rf-flight-state p:first-child { font-weight: 650; }
-.rf-flight-state[data-armed="true"] { background: var(--rf-go-wash); border-left-color: var(--rf-go); }
-.rf-flight-alert { padding: 0.5rem 0.7rem; border-radius: 0.5rem; background: #fbe9e7; color: var(--rf-stop); }
-.rf-flight-keys { color: var(--rf-muted); font-size: 0.82rem; }
-.rf-flight kbd { display: inline-block; min-width: 1.4em; padding: 0 0.3em; border: 1px solid var(--rf-line-strong); border-bottom-width: 2px; border-radius: 0.3rem; background: var(--rf-surface); font: 600 0.75rem 'Archivo Variable', sans-serif; text-align: center; color: var(--rf-ink); }
+.rf-flight-state p:first-child { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.rf-flight-state p:first-child::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--rf-muted); }
+.rf-flight-state[data-armed="true"] { background: var(--rf-go-wash); color: var(--rf-go); border-color: color-mix(in srgb, var(--rf-go) 25%, transparent); }
+.rf-flight-state[data-armed="true"] p:first-child::before { background: currentColor; }
+.rf-flight-alert { padding: 0.5rem 0.75rem; border-radius: var(--rf-r-sm); background: var(--err-bg, #fcebeb); color: var(--rf-stop); border: 1px solid color-mix(in srgb, currentColor 25%, transparent); }
+.rf-flight-keys { color: var(--rf-muted); font-size: 0.8rem; }
+.rf-flight kbd { display: inline-block; min-width: 1.4em; padding: 0 0.3em; border: 1px solid var(--rf-line); border-bottom-width: 2px; border-radius: 8px; background: var(--rf-surface); font: 600 0.78rem var(--rf-font); text-align: center; color: var(--rf-ink); }
 .rf-flight-sticks { display: flex; justify-content: space-between; gap: 1rem; margin: 0.9rem 0 0.6rem; }
 .rf-flight-stick { text-align: center; flex: 1; min-width: 0; font-size: 0.8rem; color: var(--rf-muted); }
 .rf-flight .rf-flight-stick-pad {
@@ -92,18 +81,21 @@
   border-radius: 50%;
   touch-action: none;
   background:
-    linear-gradient(transparent calc(50% - 0.5px), var(--rf-line-strong) calc(50% - 0.5px), var(--rf-line-strong) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(90deg, transparent calc(50% - 0.5px), var(--rf-line-strong) calc(50% - 0.5px), var(--rf-line-strong) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(transparent calc(50% - 0.5px), color-mix(in srgb, var(--rf-muted) 35%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--rf-muted) 35%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(90deg, transparent calc(50% - 0.5px), color-mix(in srgb, var(--rf-muted) 35%, transparent) calc(50% - 0.5px), color-mix(in srgb, var(--rf-muted) 35%, transparent) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
     var(--rf-sunk);
 }
-.rf-flight-stick-pad span { width: 18%; aspect-ratio: 1; position: absolute; border-radius: 50%; background: var(--rf-ink); border: 3px solid var(--rf-tape); transform: translate(-50%, -50%); pointer-events: none; }
-.rf-flight input[type="range"] { display: block; width: 100%; accent-color: var(--rf-tape-deep); }
+.rf-flight-stick-pad span { width: 18%; aspect-ratio: 1; position: absolute; border-radius: 50%; background: var(--rf-accent); border: 3px solid var(--rf-surface); box-shadow: 0 0 0 1px var(--rf-accent-deep); transform: translate(-50%, -50%); pointer-events: none; }
+.rf-flight input[type="range"] { display: block; width: 100%; accent-color: var(--rf-accent); }
 .rf-flight details { margin-top: 0.6rem; }
-.rf-flight summary { font-weight: 600; font-size: 0.9rem; }
-.rf-flight-mapping fieldset { margin: 0.55rem 0; border: 1px solid var(--rf-line); border-radius: 0.5rem; }
+.rf-flight summary { font-weight: 600; font-size: 0.875rem; border-radius: var(--rf-r-sm); }
+.rf-flight-mapping fieldset { margin: 0.55rem 0; border: 1px solid var(--rf-line); border-radius: var(--rf-r-sm); }
 .rf-flight-mapping legend { text-transform: capitalize; font-weight: 600; }
 .rf-flight-mapping button { margin: 0.15rem; }
 .rf-flight-mapping input[type="number"] { width: 4.7rem; }
 @media (max-width: 800px) {
   .rf-flight-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-flight button { transition: none; }
 }

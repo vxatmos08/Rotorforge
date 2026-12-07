@@ -491,7 +491,7 @@
    {
     "name": "bench",
     "value": "0 1px 2px #14181d0f, 0 8px 24px #14181d14",
-    "purpose": "Flight lab panels."
+    "purpose": "Bench palette shadow; Flight lab panels now use the core card shadow."
    },
    {
     "name": "explode",
@@ -600,9 +600,9 @@
  ],
  "narrative": {
   "northStar": "The Flight Manual on an Open Workbench",
-  "overview": "RotorForge has two places, and they share one temperament.\n\n- **The Flight Manual** is the dashboard: catalog, builder, simulation, export and learning. It's a well-made technical manual that is friendly to beginners. Clear-Sky Blue on cool white paper, generous headings, numbers set large, and every result explained in plain words. It should feel like the most trustworthy page in the hobby.\n- **The Open Workbench** is the opening screen and the Flight lab. It's a tidy, well-lit studio bench in neutral greys and near-black ink, with Bench Tape Amber marking what to do next. Here the aircraft is the hero: it turns, explodes into parts, and gets assembled and flown.\n\nThe mood is calm, precise and encouraging. Density is moderate: room to breathe for beginners and students, with no wasted chrome for hobbyists. Surfaces carry a soft lift. The interface never changes its appearance on its own: the theme is light, stable, and switched only by a deliberate choice.",
+  "overview": "RotorForge has two places, and they share one temperament.\n\n- **The Flight Manual** is the dashboard: catalog, builder, simulation, export and learning. It's a well-made technical manual that is friendly to beginners. Clear-Sky Blue on cool white paper, generous headings, numbers set large, and every result explained in plain words. It should feel like the most trustworthy page in the hobby.\n- **The Open Workbench** is the opening screen and the Flight lab. It's a tidy, well-lit studio bench in neutral greys and near-black ink. Here the aircraft is the hero: it turns, explodes into parts, and gets assembled and flown. The Flight lab's chrome around the 3D stage uses the core system: Clear-Sky Blue, Plus Jakarta Sans / Inter.\n\nThe mood is calm, precise and encouraging. Density is moderate: room to breathe for beginners and students, with no wasted chrome for hobbyists. Surfaces carry a soft lift. The interface never changes its appearance on its own: the theme is light, stable, and switched only by a deliberate choice.",
   "keyCharacteristics": [
-   "Blue and white in the manual, neutral studio grey and ink on the bench; each place keeps its own palette.",
+   "Blue and white in the manual and all UI chrome, including the Flight lab's; neutral studio grey and ink only on the intro and inside the 3D stage.",
    "Large, confident numerals for build stats, always paired with a label and with any estimate made clear.",
    "Soft ambient shadows; the primary blue buttons glow a little.",
    "Gently rounded rectangles (10–14px), pills for chips and badges.",
@@ -612,7 +612,7 @@
   "rules": [
    {
     "name": "The One Blue Rule",
-    "body": "Clear-Sky Blue is the only action colour in the manual. Other hues appear only as status (green, amber, red) or as Bench Tape Amber on the bench, never as decoration.",
+    "body": "Clear-Sky Blue is the only action colour in the manual. This includes the Flight lab chrome (Fly is solid Clear-Sky Blue). Other hues appear only as status (green, amber, red) or inside the 3D stage, never as decoration.",
     "section": "colors"
    },
    {
@@ -632,7 +632,7 @@
    },
    {
     "name": "The Wordmark-Stays-Home Rule",
-    "body": "Wide Archivo display type belongs to the bench (the intro and the Flight lab). The manual uses Plus Jakarta Sans for headings.",
+    "body": "Wide Archivo display type belongs to the intro wordmark and Explode pill. The Flight lab chrome uses Plus Jakarta Sans for headings and Inter for UI text. The manual uses Plus Jakarta Sans for headings.",
     "section": "typography"
    },
    {
@@ -654,7 +654,7 @@
    "**Don't** introduce hues outside the blue family, the status colours and Bench Tape Amber. No purple gradients, no gradient text.",
    "**Don't** use status colours to encode categories such as skill level or vehicle type (The Status-Means-Status Rule).",
    "**Don't** use coloured side stripes on cards, toasts or callouts; use a tint, a dot or an icon.",
-   "**Don't** bring wide Archivo display type into the manual, or the manual's blue chrome onto the bench."
+   "**Don't** bring wide Archivo display type into the manual or the Flight lab chrome, or amber tape into UI chrome; keep the bench palette inside the intro and the 3D stage."
   ]
  }
 }

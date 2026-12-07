@@ -35,7 +35,12 @@ test('the intro can be skipped with the button or Escape, and replayed from the 
 
   // The detailed assembly workshop lives on as the dashboard's Flight lab.
   await page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link', { name: 'Flight lab' }).click();
+  // The bench starts empty: nothing loads until a build is brought in.
+  await expect(page.getByRole('heading', { name: 'Flight lab', level: 1 })).toBeVisible();
+  await expect(page.getByTestId(testIds.viewer)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Try the 5-inch starter' }).click();
   await expect(page.getByTestId(testIds.viewer)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText('On the bench')).toBeVisible();
   expect(errors).toEqual([]);
 });
 

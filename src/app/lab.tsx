@@ -1,6 +1,6 @@
 import { Activity, lazy, Suspense, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import type { AssemblyState, BuildRuntime } from '../contracts';
+import type { AssemblyState, BuildRuntime, WorkshopProps } from '../contracts';
 import { build as build1 } from '../data/build1';
 import { build as build2 } from '../data/build2';
 import { defaultFcSettings as build1Settings } from '../fc/build1';
@@ -20,8 +20,10 @@ const loadCockpit = () => import('../cockpit');
 const Cockpit = lazy(() => loadCockpit().then((m) => ({ default: m.Cockpit })));
 
 /** The detailed assembly workshop and worker-backed cockpit, as one self-contained React island. */
-function Lab() {
-  const [activeBuild, setActiveBuild] = useState(firstBuild);
+export type LabOptions = Pick<WorkshopProps, 'linked' | 'nextSteps' | 'onChangeBuild'> & { readonly buildId?: string };
+
+function Lab({ buildId, ...link }: LabOptions) {
+  const [activeBuild, setActiveBuild] = useState(() => builds.find(({ definition }) => definition.id === buildId) ?? firstBuild);
   const [flight, setFlight] = useState<AssemblyState | null>(null);
   const [sim] = useState(createSimClient);
   return <>
@@ -30,7 +32,8 @@ function Lab() {
       <Workshop build={activeBuild} availableBuilds={availableBuilds}
         onBuildSelect={(id) => { const next = builds.find(({ definition }) => definition.id === id); if (next) setActiveBuild(next); }}
         onFly={(assembly) => { void loadCockpit(); setFlight(assembly); window.scrollTo(0, 0); }}
-        onReplayIntro={() => window.dispatchEvent(new CustomEvent('rf:replay-intro'))} />
+        onReplayIntro={() => window.dispatchEvent(new CustomEvent('rf:replay-intro'))}
+        {...link} />
     </Activity>
     {flight && <Suspense fallback={<p className="rf-loading" role="status">Starting the simulator…</p>}>
       <Cockpit build={activeBuild} assembly={flight} sim={sim} onExit={() => setFlight(null)} />
@@ -39,8 +42,8 @@ function Lab() {
 }
 
 /** Mounts the lab into `host`; returns an unmount function. */
-export function mountLab(host: HTMLElement): () => void {
+export function mountLab(host: HTMLElement, options: LabOptions = {}): () => void {
   const root = createRoot(host);
-  root.render(<Lab />);
+  root.render(<Lab {...options} />);
   return () => root.unmount();
 }

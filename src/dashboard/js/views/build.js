@@ -1,5 +1,6 @@
 // Build view: 3D workspace with slot list, live stats and compatibility issues.
 import { $, $$, esc, css, toast, modal, icon, fmt } from '../ui.js';
+import { labMatch } from '../labmatch.js';
 
 const LBL = { armCount: ['Arms'], wheelbaseMm: ['Wheelbase', 'mm'], maxPropIn: ['Max prop', '"'], stackMm: ['Stack', 'mm'], armThickMm: ['Arm thickness', 'mm'], stator: ['Stator'], kv: ['KV'], maxThrustG: ['Max thrust', 'g'], maxCurrentA: ['Max current', 'A'], cellsMin: ['Min cells', 'S'], cellsMax: ['Max cells', 'S'], propMinIn: ['Min prop', '"'], propMaxIn: ['Max prop', '"'], diameterIn: ['Diameter', '"'], pitchIn: ['Pitch', '"'], blades: ['Blades'], gyro: ['Gyro'], firmware: ['Firmware'], hasBaro: ['Barometer'], cells: ['Cells', 'S'], capacityMah: ['Capacity', 'mAh'], cRating: ['C rating', 'C'], chemistry: ['Chemistry'], type: ['Type'], resolution: ['Resolution'], provides: ['Provides'], ranges: ['Range'], wheelCount: ['Wheels'], maxWheelIn: ['Max wheel', '"'], seats: ['Seats'], powerW: ['Power', 'W'], torqueNm: ['Torque', 'Nm'], voltage: ['Voltage', 'V'], widthIn: ['Width', '"'], tread: ['Tread'], travelMm: ['Travel', 'mm'] };
 const specRows = (sp, n = 99) => Object.entries(sp || {}).slice(0, n).map(([k, v]) => {
@@ -45,8 +46,9 @@ export function render(root, ctx) {
       <div class="bd-head">
         <input class="input bd-name" aria-label="Project name" maxlength="60" value="${esc(p.name)}">
         <span class="chip">${esc(p.category.toUpperCase())}</span><span class="bd-sp"></span>
+        ${drone ? `<button class="btn btn-primary" data-lab title="Put this design together, wire it and fly it on the 3D workbench">${icon('rotor')} Assemble in Flight lab</button>` : ''}
         <button class="btn btn-ghost" data-go="simulate">${icon('play')} Simulate</button>
-        <button class="btn btn-primary" data-go="export">${icon('download')} Export</button>
+        <button class="btn ${drone ? 'btn-ghost' : 'btn-primary'}" data-go="export">${icon('download')} Export</button>
       </div>
       <div class="bd-wrap" data-tab="parts">
         <div class="tabs bd-tabs" role="tablist" aria-label="Panels">
@@ -87,6 +89,11 @@ export function render(root, ctx) {
     const wrap = $('.bd-wrap', top);
     top.onclick = e => {
       const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
+      if (e.target.closest('[data-lab]')) {
+        const m = labMatch(store.project());
+        if (!m.ok) return toast(m.reason, 'warn');
+        store.sendToLab(store.get().currentId); return go('workshop');
+      }
       const tb = e.target.closest('.bd-tabs [data-tab]');
       if (tb) { wrap.dataset.tab = st.tab = tb.dataset.tab; $$('.bd-tabs button', top).forEach(b => b.setAttribute('aria-selected', String(b === tb))); return; }
       const a = e.target.closest('[data-act]'); if (a) return act(a);

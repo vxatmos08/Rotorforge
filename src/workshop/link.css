@@ -1,0 +1,16 @@
+/* The Build project on the bench, and the way onward after flying. Uses the dashboard tokens. */
+.rf-project { display: grid; line-height: 1.2; min-width: 0; }
+.rf-project small { color: var(--muted); font: 500 .78rem var(--font-b); }
+.rf-project strong { font: 700 1.05rem var(--font-h); color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 28ch; }
+.rf-project .rf-link { border: 0; padding: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.rf-project .rf-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.rf-nextlinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.rf-nextlinks p { flex-basis: 100%; margin: 0; }
+.rf-nextlinks a { text-decoration: none; }
+.rf-mapping { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+.rf-mapping summary { cursor: pointer; font: 600 1.05rem var(--font-h); color: var(--ink); padding: 8px 0; }
+.rf-mapping dl { display: grid; gap: 8px; margin: 10px 0 0; }
+.rf-mapping dl > div { display: grid; gap: 2px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--card); }
+.rf-mapping dt { font: 600 .78rem var(--font-b); color: var(--muted); }
+.rf-mapping dd { margin: 0; display: grid; font-size: .875rem; color: var(--ink); }
+.rf-mapping dd span + span { color: var(--muted); }

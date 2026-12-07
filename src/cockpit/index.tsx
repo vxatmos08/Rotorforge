@@ -292,7 +292,7 @@ export const Cockpit: CockpitComponent = ({ build, assembly, sim, onExit }) => {
 
   return <section className="rf-flight" data-testid={testIds.cockpit} aria-label="Flight cockpit">
     <header className="rf-flight-header">
-      <div className="rf-flight-title"><span className="rf-flight-brand">Rotorforge</span><div><h1>Flight cockpit</h1><p>{build.definition.title}</p></div></div>
+      <div className="rf-flight-title"><div><h1>Flight cockpit</h1><p>{build.definition.title}</p></div></div>
       <button type="button" data-testid={testIds.exitFlight} onClick={onExit}>Return to workshop</button>
     </header>
     <div className="rf-flight-layout">

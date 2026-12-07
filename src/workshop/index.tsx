@@ -9,6 +9,7 @@ import { Viewer } from './viewer';
 import type { DisplayMode } from './viewer';
 import { BenchChecks, samePin, stepComplete, Workbench } from './workbench';
 import './styles.css';
+import './link.css';
 
 const standardGravity = 9.80665;
 const comparisonHeaders = ['Build', 'Size', 'Wheelbase', 'Motor KV', 'Propeller', 'Battery', 'All-up mass', 'Thrust-to-weight', 'Hover current', 'Hover time', 'Controller', 'Autonomy'];
@@ -91,11 +92,26 @@ function stepHint(definition: BuildDefinition, step: AssemblyStep): string {
   return step.instructions;
 }
 
+/** The lab part that stands in for a Build slot (frame, motor, prop, esc, fc, battery, camera). */
+function labPartFor(definition: BuildDefinition, slot: string): string | undefined {
+  const part = definition.parts.find(({ id, details }) => {
+    if (slot === 'frame') return id === 'frame';
+    if (slot === 'fc' || slot === 'camera') return details.kind === 'device' && details.role === slot;
+    return details.kind === slot;
+  });
+  if (!part) return undefined;
+  const count = definition.parts.filter(({ details }) => details.kind === part.details.kind && (slot === 'motor' || slot === 'prop')).length;
+  return count > 1 ? `${count} × ${part.name}` : part.name;
+}
+
 const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({
   block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
 });
 
-function NextStep({ definition, assembly, onShow }: { definition: BuildDefinition; assembly: AssemblyState; onShow: (step: AssemblyStep) => void }) {
+function NextStep({ definition, assembly, onShow, nextSteps }: {
+  definition: BuildDefinition; assembly: AssemblyState; onShow: (step: AssemblyStep) => void;
+  nextSteps?: WorkshopProps['nextSteps'];
+}) {
   const total = definition.assemblySteps.length;
   const done = definition.assemblySteps.filter((step) => stepComplete(step, assembly)).length;
   const next = definition.assemblySteps.find((step) => !stepComplete(step, assembly));
@@ -108,7 +124,11 @@ function NextStep({ definition, assembly, onShow }: { definition: BuildDefinitio
       <button type="button" className="rf-ghost" onClick={() => onShow(next)}>
         {next.action.type === 'connect' ? 'Show this wire' : next.action.type === 'place' ? 'Show this part' : 'Go to this step'}
       </button>
-    </> : <p>Every part is fitted, wired and tested. Press Fly to take it up.</p>}
+    </> : <>
+      <p>Every part is fitted, wired and tested. Press Fly to take it up.</p>
+      {nextSteps?.length ? <div className="rf-nextlinks"><p className="rf-muted">After your flight:</p>
+        {nextSteps.map(({ label, href }) => <a key={href} className="rf-ghost" href={href}>{label}</a>)}</div> : null}
+    </>}
   </section>;
 }
 
@@ -135,7 +155,7 @@ function PartWires({ definition, wires, partId, trace, onTrace, caption }: {
   </div>;
 }
 
-function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, onReplayIntro }: WorkshopProps) {
+function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, linked, nextSteps, onChangeBuild }: WorkshopProps) {
   const { definition, rules } = build;
   const [assembly, setAssembly] = useState(() => rules.createAssembly('guided'));
   const [selectedId, setSelectedId] = useState(definition.parts[0]?.id ?? '');
@@ -224,8 +244,8 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, onRepla
   return <section className="rf-app" aria-label="Rotorforge workshop">
     <header className="rf-topbar">
       <div className="rf-topbar-id">
-        {onReplayIntro ? <button type="button" className="rf-brand-btn" onClick={onReplayIntro} title="Replay the intro" aria-label="Rotorforge, replay the intro"><span className="rf-brand">Rotorforge</span></button> : <span className="rf-brand">Rotorforge</span>}
-        {availableBuilds.length > 1 ? <select className="rf-buildpick" aria-label="Build" data-testid={testIds.buildSelect} value={definition.id}
+        {linked && <div className="rf-project"><small>On the bench{onChangeBuild && <> · <button type="button" className="rf-link" onClick={onChangeBuild}>Change build</button></>}</small><strong>{linked.projectName}</strong></div>}
+        {availableBuilds.length > 1 ? <select className="rf-buildpick" aria-label={linked ? 'Lab model' : 'Build'} title="Lab model" data-testid={testIds.buildSelect} value={definition.id}
           onChange={(event) => {
             const next = availableBuilds.find(({ id }) => id === event.currentTarget.value);
             if (next) selectBuild(next.id);
@@ -250,7 +270,7 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, onRepla
 
     <div className="rf-body">
       <aside className="rf-sidebar" aria-label="Build steps">
-        <NextStep definition={definition} assembly={assembly} onShow={show} />
+        <NextStep definition={definition} assembly={assembly} onShow={show} nextSteps={nextSteps} />
         <Workbench definition={definition} assembly={assembly} selectedPart={selected} pin={pin} onPin={selectPin} onAction={applyAction}
           trace={trace} onTrace={setTrace}
           modeControl={<label className="rf-inline">Mode <select data-testid={testIds.assemblyMode} value={assembly.mode}
@@ -340,6 +360,14 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, onRepla
               caption={mode === 'workbench' ? 'Wires you connected' : 'Wires in the finished build'} />
           </>}
         </section>
+        {linked && <details className="rf-mapping">
+          <summary>Your parts and the lab's</summary>
+          <p className="rf-muted">The Flight lab has detailed 3D parts and wiring for its own {definition.sizeClass} quad, so your build is shown with the lab's matching parts. Your design in Build is unchanged.</p>
+          <dl>{linked.parts.map(({ slot, label, yours }) => {
+            const lab = labPartFor(definition, slot);
+            return <div key={slot}><dt>{label}</dt><dd><span>Yours: {yours}</span><span>Lab: {lab ?? 'none'}</span></dd></div>;
+          })}</dl>
+        </details>}
         <details className="rf-missions" data-testid={testIds.mission}>
           <summary>Guided missions</summary>
           {mission && <>
