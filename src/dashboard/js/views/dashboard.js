@@ -19,6 +19,9 @@ const meaning = {
   cost: () => 'Parts only, approximate prices.',
 };
 
+// Lower-case a sentence's first word for use mid-sentence, but keep acronyms (ESC, GPS) and proper nouns later on.
+const lowerFirst = t => /^[A-Z]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1);
+
 export async function render(root, ctx) {
   const { store } = ctx;
   const [calc, compat] = await Promise.all([import('../sim/calc.js').catch(() => null), import('../compat.js').catch(() => null)]);
@@ -31,7 +34,7 @@ export async function render(root, ctx) {
 .v-dash .hero-empty{padding:clamp(8px,2vw,16px) 0 0}
 .v-dash .hero h1{margin:0 0 6px;overflow-wrap:anywhere}
 .v-dash .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 4px;color:var(--muted);font-size:.875rem}
-.v-dash .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px 24px;margin:20px 0 6px;padding:18px 0 0;border-top:1px solid var(--line)}
+.v-dash .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:18px 24px;margin:20px 0 6px;padding:18px 0 0;border-top:1px solid var(--line)}
 .v-dash .stat-m{font-size:.875rem;color:var(--muted);line-height:1.4;margin-top:4px}
 .v-dash .est{font-size:.8rem;color:var(--muted);margin:10px 0 0}
 .v-dash .notice{margin-top:16px}
@@ -52,13 +55,13 @@ export async function render(root, ctx) {
 .v-dash .lab p{margin:6px 0 0;color:var(--muted);max-width:60ch}
 .v-dash .lab .acts{margin:0}
 .v-dash .tpls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
-.v-dash .tpl{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 14px;align-content:start;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:border-color .15s,box-shadow .15s}
+.v-dash .tpl{position:relative;display:grid;grid-template-columns:72px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:4px 14px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);transition:border-color .15s,box-shadow .15s}
 .v-dash .tpl:hover{border-color:var(--blue);box-shadow:var(--sh)}
 .v-dash .tpl:focus-within{border-color:var(--blue)}
 .v-dash .tpl .thumb{grid-row:span 3;width:72px;height:72px;padding:6px;border-radius:var(--r-sm);background:var(--blue-50)}
 .v-dash .tpl h2,.v-dash .tpl h3,.v-dash .tpl h4{margin:0;font-size:1.05rem}
 .v-dash .tpl p{margin:0;color:var(--muted);font-size:.875rem;line-height:1.45}
-.v-dash .tpl .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.v-dash .tpl .row{display:flex;flex-wrap:wrap;align-items:center;align-self:end;gap:6px;margin-top:6px}
 .v-dash .tpl .use{margin-left:auto}
 .v-dash .tpl .use::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .v-dash .more{margin-top:14px}
@@ -83,7 +86,7 @@ export async function render(root, ctx) {
 .v-dash .safe .body{padding:0 20px 18px 56px;color:var(--muted);font-size:.875rem}
 .v-dash .safe ul{margin:0 0 10px;padding-left:1.1em}
 .v-dash .safe li{margin-bottom:4px}
-@media (max-width:900px){.v-dash .prog{grid-template-columns:1fr}.v-dash .lab{grid-template-columns:1fr}}
+@media (max-width:900px){.v-dash .prog{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}.v-dash .lab{grid-template-columns:1fr}}
 @media (max-width:640px){
   .v-dash{gap:24px}
   .v-dash .hero{grid-template-columns:72px minmax(0,1fr);gap:14px}
@@ -159,7 +162,7 @@ export async function render(root, ctx) {
 
   function nextAction(next, issues, stats) {
     if (!next) return { label: 'Run another simulation', go: 'simulate', icon: 'play' };
-    if (next.key === 'parts') return { label: stats?.missing?.length ? `Add the ${stats.missing[0].toLowerCase()}` : 'Add parts', go: 'build', icon: 'plus' };
+    if (next.key === 'parts') return { label: stats?.missing?.length ? `Add the ${lowerFirst(stats.missing[0])}` : 'Add parts', go: 'build', icon: 'plus' };
     if (next.key === 'fit') { const top = issues.find(i => i.level === 'error'); return { label: top ? `Fix: ${top.title}` : 'Check the parts', go: 'build', icon: 'shield' }; }
     if (next.key === 'sim') return { label: 'Run a simulation', go: 'simulate', icon: 'play' };
     if (next.key === 'learn') return { label: 'Learn how your parts work', go: 'learn', icon: 'book' };
@@ -173,13 +176,13 @@ export async function render(root, ctx) {
       ['Weight', fmt.g(stats.massG), meaning.weight(stats.massG)],
       [`Thrust-to-weight${est}`, stats.twr ? '~' + fmt.n(stats.twr, 1) + ':1' : '—', stats.twr ? meaning.twr(stats.twr) : 'Needs motors, props and a battery.'],
       [`Hover time${est}`, stats.flightMin ? '~' + fmt.min(stats.flightMin) : '—', stats.flightMin ? meaning.hover(stats.flightMin) : 'Needs a battery and motors.'],
-      [`Cost${est}`, '~$' + Math.round(stats.priceUsd || 0), meaning.cost()],
+      [`Cost${est}`, '~' + fmt.usd(stats.priceUsd), meaning.cost()],
     ];
     return [
       ['Weight', fmt.g(stats.massG), 'Vehicle without rider or cargo.'],
       [`Range${est}`, stats.rangeKm ? '~' + fmt.n(stats.rangeKm, 1) + ' km' : '—', meaning.range()],
       [`Top speed${est}`, stats.topSpeedKmh ? '~' + Math.round(stats.topSpeedKmh) + ' km/h' : '—', meaning.speed()],
-      [`Cost${est}`, '~$' + Math.round(stats.priceUsd || 0), meaning.cost()],
+      [`Cost${est}`, '~' + fmt.usd(stats.priceUsd), meaning.cost()],
     ];
   }
 
@@ -220,7 +223,7 @@ export async function render(root, ctx) {
 <section aria-labelledby="ph">
   <div class="sec-head"><h2 id="ph">Your build so far</h2><p>Suggested order. Do these in any order you like.</p></div>
   <p class="prog-count">${doneCount === list.length ? 'All 5 done. Nice work.' : `${doneCount} of 5 done. Next:`}</p>
-  <ol class="prog">${list.map(s => `<li class="${s.done ? 'done' : ''}${s === next ? ' next' : ''}"><a href="#${s.go}"${s === next ? ' aria-current="step"' : ''}><span class="dot">${icon(s.done ? 'check' : s.icon, 16)}</span><span>${s.label}<small>${s.done ? 'Done' : s === next ? 'Next: ' + s.hint.toLowerCase() : s.hint}</small></span>${s.done ? '<span class="sr-only">(done)</span>' : ''}</a></li>`).join('')}</ol>
+  <ol class="prog">${list.map(s => `<li class="${s.done ? 'done' : ''}${s === next ? ' next' : ''}"><a href="#${s.go}"${s === next ? ' aria-current="step"' : ''}><span class="dot">${icon(s.done ? 'check' : s.icon, 16)}</span><span>${s.label}<small>${s.done ? 'Done' : s === next ? 'Next: ' + lowerFirst(s.hint) : s.hint}</small></span>${s.done ? '<span class="sr-only">(done)</span>' : ''}</a></li>`).join('')}</ol>
 </section>`;
   }
 

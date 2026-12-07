@@ -38,6 +38,7 @@ function buildNav() {
       <ul class="more-list" aria-labelledby="more-help-h">
         <li><button type="button" data-tour>${icon('info')}<span>Replay tour</span></button></li>
         <li><button type="button" data-intro>${icon('play')}<span>Replay intro</span></button></li>
+        <li><a href="https://github.com/vxatmos08/Rotorforge" target="_blank" rel="noopener">${icon('github')}<span>Source on GitHub</span><span class="sr-only"> (opens in a new tab)</span></a></li>
       </ul>
     </div>`;
 }

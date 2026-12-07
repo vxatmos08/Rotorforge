@@ -59,7 +59,8 @@ export async function copyText(text) {
 }
 
 export const fmt = {
-  g: v => v >= 1000 ? (v / 1000).toFixed(2) + ' kg' : Math.round(v) + ' g',
+  g: v => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 1 : 2) + ' kg' : Math.round(v) + ' g',
+  usd: v => '$' + Math.round(v || 0).toLocaleString('en-US'),
   n: (v, d = 1) => Number(v).toFixed(d),
   min: v => isFinite(v) ? v.toFixed(1) + ' min' : '—',
   date: t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }),
@@ -86,6 +87,7 @@ const P = {
   info: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 11v6M12 7.5v.5',
   bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
   shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',
+  github: 'M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22',
   menu: 'M4 6h16M4 12h16M4 18h16',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',

@@ -64,6 +64,7 @@ main:focus,main:focus-visible,#view:focus,#view:focus-visible{outline:none;box-s
 .help-h{margin:0 0 4px;padding:0 12px;font:600 .78rem var(--font-b);color:var(--muted)}
 .help-link{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--muted);font:500 .9rem var(--font-b);text-align:left;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
 .help-link:hover{background:var(--blue-50);color:var(--ink)}
+@media (max-height:820px){.help-link{min-height:36px}}
 .acct-note{display:block;margin-top:6px;padding:0 12px;color:var(--muted);font-size:.78rem}
 .acct-add{width:100%;justify-content:flex-start}
 .topbar{display:none}

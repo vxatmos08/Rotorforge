@@ -13,6 +13,7 @@ const SHELL = `
         <button class="help-link" data-tour type="button" data-icon="info">Replay tour</button>
         <button class="help-link" data-intro type="button" data-icon="play">Replay intro</button>
         <a class="help-link" href="#learn" data-icon="book">Guides</a>
+        <a class="help-link" href="https://github.com/vxatmos08/Rotorforge" target="_blank" rel="noopener" data-icon="github">Source on GitHub<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
       <div data-acct></div>
     </div>
