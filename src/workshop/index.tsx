@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { testIds } from '../contracts';
 import type {
@@ -8,6 +8,8 @@ import { partLabel, pinName, sameWire, wireKind, wireKinds, wireName } from './l
 import { Viewer } from './viewer';
 import type { DisplayMode } from './viewer';
 import { BenchChecks, samePin, stepComplete, Workbench } from './workbench';
+import { readLog, replay, writeLog } from './save';
+import type { SavedEntry } from './save';
 import './styles.css';
 import './link.css';
 
@@ -108,9 +110,9 @@ const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({
   block: 'start', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
 });
 
-function NextStep({ definition, assembly, onShow, nextSteps }: {
+function NextStep({ definition, assembly, onShow, nextSteps, onReset }: {
   definition: BuildDefinition; assembly: AssemblyState; onShow: (step: AssemblyStep) => void;
-  nextSteps?: WorkshopProps['nextSteps'];
+  nextSteps?: WorkshopProps['nextSteps']; onReset?: (() => void) | undefined;
 }) {
   const total = definition.assemblySteps.length;
   const done = definition.assemblySteps.filter((step) => stepComplete(step, assembly)).length;
@@ -118,6 +120,7 @@ function NextStep({ definition, assembly, onShow, nextSteps }: {
   return <section className="rf-next" aria-labelledby="rf-next-heading">
     <div className="rf-next-meta"><span id="rf-next-heading">{next ? 'Next step' : 'Build complete'}</span><span>{done}/{total}</span></div>
     <div className="rf-meter" aria-hidden="true"><span style={{ width: `${total ? 100 * done / total : 0}%` }} /></div>
+    {onReset && <p className="rf-savenote rf-muted">Progress is saved in this browser. <button type="button" className="rf-link" data-testid="workshop-reset" onClick={onReset}>Start over</button></p>}
     {next ? <>
       <h2>{next.title}</h2>
       <p>{stepHint(definition, next)}</p>
@@ -157,7 +160,14 @@ function PartWires({ definition, wires, partId, trace, onTrace, caption }: {
 
 function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, linked, nextSteps, onChangeBuild }: WorkshopProps) {
   const { definition, rules } = build;
-  const [assembly, setAssembly] = useState(() => rules.createAssembly('guided'));
+  // Progress survives reloads: the saved action log is replayed through this build's rules.
+  const [restored] = useState(() => replay(rules, readLog(definition.id)));
+  const log = useRef<readonly SavedEntry[]>(restored.log);
+  const [assembly, setAssembly] = useState(restored.state);
+  const record = (entry: SavedEntry | null) => {
+    log.current = entry ? [...log.current, entry] : [];
+    writeLog(definition.id, log.current);
+  };
   const [selectedId, setSelectedId] = useState(definition.parts[0]?.id ?? '');
   const [pin, setPin] = useState<PortRef | null>(null);
   const [mode, setMode] = useState<DisplayMode>('exploded');
@@ -166,7 +176,9 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, linked,
   const [missionIndex, setMissionIndex] = useState(0);
   const [issues, setIssues] = useState<readonly AssemblyIssue[]>([]);
   const [checks, setChecks] = useState<readonly AssemblyIssue[] | null>(null);
-  const [feedback, setFeedback] = useState('');
+  const [feedback, setFeedback] = useState(() => restored.log.length
+    ? `Welcome back. Picked up where you left off: ${definition.assemblySteps.filter((step) => stepComplete(step, restored.state)).length} of ${definition.assemblySteps.length} steps done.`
+    : '');
   const [latchCheckTime, setLatchCheckTime] = useState<number | null>(null);
   const [trace, setTrace] = useState<Connection | null>(null);
   const [focusRequest, setFocusRequest] = useState(0);
@@ -191,6 +203,7 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, linked,
       return;
     }
     setAssembly(result.state);
+    record(action);
     setIssues(result.warnings);
     setChecks(null);
     if (action.type === 'place' || action.type === 'remove' || action.type === 'connect' || action.type === 'test-release') setMode('workbench');
@@ -200,6 +213,19 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, linked,
     setFeedback(action.type === 'power' ? (action.enabled ? 'Aircraft powered.' : 'Aircraft powered off.')
       : action.type === 'connect' ? `Connected ${wireName(definition, action.connection)}.`
         : action.type === 'place' ? `Fitted ${partLabel(action.placement.partId)}.` : 'Workbench updated.');
+  }
+
+  function startOver() {
+    if (!window.confirm('Start this build over? Your fitted parts, wires and bench checks will be cleared.')) return;
+    record(null);
+    setAssembly(rules.createAssembly('guided'));
+    setIssues([]);
+    setChecks(null);
+    setPin(null);
+    setTrace(null);
+    setLatchCheckTime(null);
+    setMode('exploded');
+    setFeedback('Bench cleared. Start again from the frame.');
   }
 
   function selectPin(next: PortRef) {
@@ -270,7 +296,8 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, linked,
 
     <div className="rf-body">
       <aside className="rf-sidebar" aria-label="Build steps">
-        <NextStep definition={definition} assembly={assembly} onShow={show} nextSteps={nextSteps} />
+        <NextStep definition={definition} assembly={assembly} onShow={show} nextSteps={nextSteps}
+          onReset={log.current.length ? startOver : undefined} />
         <Workbench definition={definition} assembly={assembly} selectedPart={selected} pin={pin} onPin={selectPin} onAction={applyAction}
           trace={trace} onTrace={setTrace}
           modeControl={<label className="rf-inline">Mode <select data-testid={testIds.assemblyMode} value={assembly.mode}
@@ -278,6 +305,7 @@ function WorkshopSession({ build, availableBuilds, onBuildSelect, onFly, linked,
               const next = event.currentTarget.value;
               if (next === 'guided' || next === 'free') {
                 setAssembly({ ...assembly, mode: next });
+                record({ type: 'mode', mode: next });
                 setIssues([]);
                 setChecks(null);
               }

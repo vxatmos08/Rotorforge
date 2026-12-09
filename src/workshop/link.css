@@ -14,3 +14,8 @@
 .rf-mapping dt { font: 600 .78rem var(--font-b); color: var(--muted); }
 .rf-mapping dd { margin: 0; display: grid; font-size: .875rem; color: var(--ink); }
 .rf-mapping dd span + span { color: var(--muted); }
+
+/* Saved-progress note under the step meter. */
+.rf-savenote { margin: 0.35rem 0 0; font-size: 0.8rem; }
+.rf-savenote .rf-link { border: 0; padding: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.rf-savenote .rf-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
