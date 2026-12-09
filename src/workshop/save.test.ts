@@ -4,7 +4,7 @@ import { build as build2 } from '../data/build2';
 import { rules } from '../rules/build1';
 import { rules as rules2 } from '../rules/build2';
 import type { AssemblyRules, AssemblyState, BuildDefinition } from '../contracts';
-import { readLog, replay, saveKey, writeLog } from './save';
+import { chooseSave, readLog, readSave, replay, saveKey, writeLog } from './save';
 import type { SavedEntry } from './save';
 
 function memoryStore() {
@@ -67,7 +67,7 @@ test('mode switches are replayed in order', () => {
   expect(restored.state.mode).toBe('free');
 });
 
-test('corrupt, foreign-version or empty saves load as a fresh bench and an empty log clears the key', () => {
+test('corrupt or foreign-version saves load as a fresh bench and an empty log is kept with its timestamp', () => {
   const store = memoryStore();
   store.setItem(saveKey(build.id), '{not json');
   expect(readLog(build.id, store)).toEqual([]);
@@ -75,12 +75,24 @@ test('corrupt, foreign-version or empty saves load as a fresh bench and an empty
   expect(readLog(build.id, store)).toEqual([]);
   writeLog(build.id, [{ type: 'mode', mode: 'free' }], store);
   expect(store.data.has(saveKey(build.id))).toBe(true);
-  writeLog(build.id, [], store);
-  expect(store.data.has(saveKey(build.id))).toBe(false);
+  writeLog(build.id, [], store, 42);
+  expect(readSave(build.id, store)).toEqual({ log: [], savedAt: 42 });
   expect(replay(rules, []).state).toEqual(rules.createAssembly('guided'));
 });
 
 test('a missing store never throws', () => {
   expect(readLog(build.id, undefined)).toEqual([]);
   expect(() => writeLog(build.id, [{ type: 'mode', mode: 'free' }], undefined)).not.toThrow();
+});
+
+test('sync keeps the latest save and uploads local-only progress', () => {
+  const a: SavedEntry[] = [{ type: 'mode', mode: 'free' }];
+  const b: SavedEntry[] = [{ type: 'mode', mode: 'guided' }];
+  expect(chooseSave({ log: a, savedAt: 10 }, null)).toBe('push-local');
+  expect(chooseSave({ log: [], savedAt: 0 }, null)).toBe('in-sync');
+  expect(chooseSave({ log: a, savedAt: 10 }, { log: a, savedAt: 99 })).toBe('in-sync');
+  expect(chooseSave({ log: a, savedAt: 10 }, { log: b, savedAt: 20 })).toBe('use-remote');
+  expect(chooseSave({ log: a, savedAt: 30 }, { log: b, savedAt: 20 })).toBe('push-local');
+  // Start over on this device (empty log, newer) beats older cloud progress.
+  expect(chooseSave({ log: [], savedAt: 30 }, { log: b, savedAt: 20 })).toBe('push-local');
 });

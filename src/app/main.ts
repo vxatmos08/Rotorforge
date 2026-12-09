@@ -9,6 +9,7 @@ import { createPartModel as createBuild1Model } from '../models/build1';
 import { rules as build1Rules } from '../rules/build1';
 import { Intro } from '../workshop/intro';
 import { mountDashboard, preloadDashboard, welcomeDashboard } from '../dashboard/mount.js';
+import { completeSignIn, isAuthReturn } from './cloud';
 
 // The intro shows the Build 1 aircraft; the dashboard and the flight lab load in the background.
 const introBuild: BuildRuntime = { definition: build1, createPartModel: createBuild1Model, rules: build1Rules, defaultFcSettings: build1Settings };
@@ -64,9 +65,15 @@ const showIntro = () => {
 };
 window.addEventListener('rf:replay-intro', showIntro);
 
-if (dashboardRoutes.has(window.location.hash.slice(1))) {
-  void openDashboard().then(() => welcomeDashboard()).catch(() => undefined);
-} else {
-  app.replaceChildren(introHost);
-  introRoot.render(createElement(IntroGate));
+function route() {
+  if (dashboardRoutes.has(window.location.hash.slice(1))) {
+    void openDashboard().then(() => welcomeDashboard()).catch(() => undefined);
+  } else {
+    app?.replaceChildren(introHost);
+    introRoot.render(createElement(IntroGate));
+  }
 }
+
+// A sign-in email link returns with ?code=; finish signing in first, then go back to where the user was.
+if (isAuthReturn()) void completeSignIn().then(route);
+else route();

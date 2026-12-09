@@ -6,7 +6,9 @@ import type { AssemblyAction, AssemblyRules, AssemblyState, BuildId } from '../c
  * changes, restoring stops at the first action the rules now refuse instead of loading an impossible bench.
  */
 export type SavedEntry = AssemblyAction | { readonly type: 'mode'; readonly mode: AssemblyState['mode'] };
-interface SaveFile { readonly v: 1; readonly log: readonly SavedEntry[] }
+interface SaveFile { readonly v: 1; readonly log: readonly SavedEntry[]; readonly savedAt?: number }
+/** A save and when it was made (ms since epoch; 0 when unknown). */
+export interface StampedSave { readonly log: readonly SavedEntry[]; readonly savedAt: number }
 type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
 const version = 1;
@@ -18,22 +20,26 @@ function browserStore(): KeyValueStore | undefined {
   try { return globalThis.localStorage; } catch { return undefined; }
 }
 
-export function readLog(buildId: BuildId, store: KeyValueStore | undefined = browserStore()): readonly SavedEntry[] {
+export function readSave(buildId: BuildId, store: KeyValueStore | undefined = browserStore()): StampedSave {
   try {
     const raw = store?.getItem(saveKey(buildId));
-    if (!raw) return [];
+    if (!raw) return { log: [], savedAt: 0 };
     const file = JSON.parse(raw) as Partial<SaveFile> | null;
-    return file?.v === version && Array.isArray(file.log) ? file.log : [];
+    if (file?.v !== version || !Array.isArray(file.log)) return { log: [], savedAt: 0 };
+    return { log: file.log, savedAt: typeof file.savedAt === 'number' ? file.savedAt : 0 };
   } catch {
-    return [];
+    return { log: [], savedAt: 0 };
   }
 }
 
-export function writeLog(buildId: BuildId, log: readonly SavedEntry[], store: KeyValueStore | undefined = browserStore()): void {
+export const readLog = (buildId: BuildId, store: KeyValueStore | undefined = browserStore()) => readSave(buildId, store).log;
+
+export function writeLog(buildId: BuildId, log: readonly SavedEntry[], store: KeyValueStore | undefined = browserStore(),
+  savedAt = Date.now()): void {
   try {
-    if (!log.length) { store?.removeItem(saveKey(buildId)); return; }
     if (log.length > maxLogLength) return;
-    const file: SaveFile = { v: version, log };
+    // An empty log is kept (not deleted) so "Start over" carries a timestamp that beats an older cloud copy.
+    const file: SaveFile = { v: version, log, savedAt };
     store?.setItem(saveKey(buildId), JSON.stringify(file));
   } catch {
     // Private mode or a full quota: the workshop keeps working, it just isn't saved.
@@ -58,4 +64,13 @@ export function replay(rules: AssemblyRules, log: readonly SavedEntry[]): Restor
     kept.push(entry);
   }
   return { state, log: kept };
+}
+
+export type SyncDecision = 'use-remote' | 'push-local' | 'in-sync';
+
+/** Latest save wins. Equal logs need nothing; with no remote copy, local progress is uploaded. */
+export function chooseSave(local: StampedSave, remote: StampedSave | null): SyncDecision {
+  if (remote && JSON.stringify(remote.log) === JSON.stringify(local.log)) return 'in-sync';
+  if (!remote) return local.log.length ? 'push-local' : 'in-sync';
+  return remote.savedAt > local.savedAt ? 'use-remote' : 'push-local';
 }

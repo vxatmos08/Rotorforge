@@ -18,6 +18,11 @@ jobs:
     name: verify
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Public values (the publishable key is meant for browsers; row level security protects the data).
+      # Tests mock Supabase at the network layer and never reach the real project.
+      VITE_SUPABASE_URL: https://mywmbywffkmjqvmenysi.supabase.co
+      VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable__OYEybmvRgUAP71goMghCw_2oerun4V
     steps:
       - uses: actions/checkout@v4
 
