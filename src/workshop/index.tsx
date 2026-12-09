@@ -124,8 +124,6 @@ function NextStep({ definition, assembly, onShow, nextSteps, onReset, cloud }: {
   return <section className="rf-next" aria-labelledby="rf-next-heading">
     <div className="rf-next-meta"><span id="rf-next-heading">{next ? 'Next step' : 'Build complete'}</span><span>{done}/{total}</span></div>
     <div className="rf-meter" aria-hidden="true"><span style={{ width: `${total ? 100 * done / total : 0}%` }} /></div>
-    {onReset && <p className="rf-savenote rf-muted">Progress is saved{cloud.user ? '' : ' in this browser'}. <button type="button" className="rf-link" data-testid="workshop-reset" onClick={onReset}>Start over</button></p>}
-    <CloudSave user={cloud.user} status={cloud.status} />
     {next ? <>
       <h2>{next.title}</h2>
       <p>{stepHint(definition, next)}</p>
@@ -137,6 +135,10 @@ function NextStep({ definition, assembly, onShow, nextSteps, onReset, cloud }: {
       {nextSteps?.length ? <div className="rf-nextlinks"><p className="rf-muted">After your flight:</p>
         {nextSteps.map(({ label, href }) => <a key={href} className="rf-ghost" href={href}>{label}</a>)}</div> : null}
     </>}
+    <div className="rf-savebox">
+    {onReset && <p className="rf-savenote rf-muted">Progress is saved{cloud.user ? '' : ' in this browser'}. <button type="button" className="rf-link" data-testid="workshop-reset" onClick={onReset}>Start over</button></p>}
+    <CloudSave user={cloud.user} status={cloud.status} />
+    </div>
   </section>;
 }
 

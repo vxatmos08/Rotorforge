@@ -27,3 +27,5 @@
 .rf-cloudform { display: grid; gap: 0.3rem; }
 .rf-cloudform > div { display: flex; gap: 0.4rem; }
 .rf-cloudform input { flex: 1; min-width: 0; font: inherit; padding: 0.3rem 0.45rem; border: 1px solid var(--line, #c3cbd3); border-radius: 6px; }
+.rf-savebox { margin-top: 0.7rem; padding-top: 0.55rem; border-top: 1px solid var(--line, #dfe4ea); }
+.rf-savebox:empty { display: none; }
