@@ -14,3 +14,18 @@
 .rf-mapping dt { font: 600 .78rem var(--font-b); color: var(--muted); }
 .rf-mapping dd { margin: 0; display: grid; font-size: .875rem; color: var(--ink); }
 .rf-mapping dd span + span { color: var(--muted); }
+
+/* Saved-progress note under the step meter. */
+.rf-savenote { margin: 0.35rem 0 0; font-size: 0.8rem; }
+.rf-savenote .rf-link { border: 0; padding: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.rf-savenote .rf-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* Optional cloud sign-in under the save note. */
+.rf-cloud { margin: 0.35rem 0 0; font-size: 0.8rem; }
+.rf-cloud .rf-link { border: 0; padding: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.rf-cloud .rf-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.rf-cloudform { display: grid; gap: 0.3rem; }
+.rf-cloudform > div { display: flex; gap: 0.4rem; }
+.rf-cloudform input { flex: 1; min-width: 0; font: inherit; padding: 0.3rem 0.45rem; border: 1px solid var(--line, #c3cbd3); border-radius: 6px; }
+.rf-savebox { margin-top: 0.7rem; padding-top: 0.55rem; border-top: 1px solid var(--line, #dfe4ea); }
+.rf-savebox:empty { display: none; }

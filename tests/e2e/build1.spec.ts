@@ -104,6 +104,30 @@ test('dragging a part to its mount and selecting two pins adds a wire', async ({
   await expect(wires).toHaveCount(1);
 });
 
+test('workshop progress survives a reload and Start over clears it', async ({ page }) => {
+  await page.goto('/#workshop');
+  const tray = page.getByTestId(testIds.partsTray);
+  await expect(page.getByTestId(testIds.workbench)).toBeVisible();
+  for (const part of ['frame', 'esc', 'battery', 'wiring']) await tray.getByTestId(testIds.part(part)).dragTo(page.getByTestId(testIds.mount(part)));
+  await page.getByTestId(testIds.port('battery', 'xt60-positive')).click();
+  await page.getByTestId(testIds.port('esc', 'vbat')).click();
+  await expect(page.getByTestId(testIds.wire)).toHaveCount(1);
+
+  await page.reload();
+  await expect(page.getByTestId(testIds.workbench)).toBeVisible();
+  for (const part of ['frame', 'esc', 'battery', 'wiring']) await expect(tray.getByTestId(testIds.part(part))).toHaveAttribute('data-state', 'fitted');
+  await expect(page.getByTestId(testIds.wire)).toHaveCount(1);
+  await expect(page.getByText(/Picked up where you left off/)).toBeVisible();
+
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByTestId('workshop-reset').click();
+  await expect(tray.getByTestId(testIds.part('frame'))).not.toHaveAttribute('data-state', 'fitted');
+  await page.reload();
+  await expect(page.getByTestId(testIds.workbench)).toBeVisible();
+  await expect(tray.getByTestId(testIds.part('frame'))).not.toHaveAttribute('data-state', 'fitted');
+  await expect(page.getByTestId('workshop-reset')).toHaveCount(0);
+});
+
 test('a guided build flies in the worker-backed cockpit and returns to its retained workshop', async ({ page }) => {
   test.setTimeout(150_000);
   page.setDefaultTimeout(12_000);
