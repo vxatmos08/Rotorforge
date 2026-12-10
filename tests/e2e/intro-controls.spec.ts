@@ -10,6 +10,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem('rotorforge.v1', JSON.stringify({ onboarded: true })); } catch { /* storage blocked */ } });
 });
 
+const launch = (page: Page) => page.getByRole('heading', { name: 'Wire a real quad. Then fly it.', level: 1 });
 const dashboard = (page: Page) => page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link', { name: 'Dashboard' });
 
 function trackErrors(page: Page) {
@@ -19,13 +20,17 @@ function trackErrors(page: Page) {
   return errors;
 }
 
-test('the intro can be skipped with the button or Escape, and replayed from the dashboard', async ({ page }) => {
+test('the intro can be skipped to the launch page, and replayed from the dashboard', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Skip intro' }).click();
-  await expect(page.getByRole('heading', { name: 'Rotorforge', level: 1 })).toHaveCount(0, { timeout: 15_000 });
+  await expect(launch(page)).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/launch\/$/);
+  // The launch page's main action opens the Flight lab.
+  await page.getByRole('link', { name: 'Start building' }).first().click();
+  await expect(page).toHaveURL(/#workshop$/);
+  await page.goto('/#dashboard');
   await expect(dashboard(page)).toBeVisible();
-  await expect(page).toHaveURL(/#dashboard$/);
 
   await page.getByRole('button', { name: 'Replay intro' }).first().click();
   await expect(page.getByRole('button', { name: 'Explode', exact: true })).toBeVisible();
@@ -52,22 +57,21 @@ test.describe('with reduced motion', () => {
     const explode = page.getByRole('button', { name: 'Explode', exact: true });
     await expect(explode).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(dashboard(page)).toBeVisible({ timeout: 10_000 });
-    await expect(page.getByRole('heading', { name: 'Rotorforge', level: 1 })).toHaveCount(0, { timeout: 5_000 });
+    await expect(launch(page)).toBeVisible({ timeout: 10_000 });
     expect(errors).toEqual([]);
   });
 });
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test('the intro fits the screen and reaches the workshop', async ({ page }) => {
+  test('the intro fits the screen and reaches the launch page', async ({ page }) => {
     const errors = trackErrors(page);
     await page.goto('/');
     const explode = page.getByRole('button', { name: 'Explode', exact: true });
     await expect(explode).toBeInViewport();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await explode.tap();
-    await expect(page.getByRole('navigation', { name: 'Main mobile' }).getByRole('link', { name: 'Dashboard' })).toBeVisible({ timeout: 15_000 });
+    await expect(launch(page)).toBeVisible({ timeout: 15_000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     expect(errors).toEqual([]);
   });
@@ -86,7 +90,9 @@ test.describe('on a dark-mode system', () => {
     const [r, g, b] = (ink.match(/\d+/g) ?? []).map(Number);
     expect((r ?? 255) + (g ?? 255) + (b ?? 255)).toBeLessThan(150);
 
-    await page.getByRole('button', { name: 'Skip intro' }).click();
+    // A hash change alone keeps the intro page; load the dashboard route fresh.
+    await page.goto('/#dashboard');
+    await page.reload();
     await expect(dashboard(page)).toBeVisible({ timeout: 15_000 });
     const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     const before = await bg();

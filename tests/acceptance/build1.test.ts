@@ -434,8 +434,10 @@ describe('Build 1 piloting', () => {
 
 test('app source and public directories contain no image or model asset files', () => {
   const prohibited = /\.(avif|bmp|gif|ico|jpe?g|png|svg|tiff?|webp|bin|dae|fbx|glb|gltf|obj|ply|stl|usd[az]?)$/i;
+  // The launch page's screenshots of the running app are marketing images, not app assets.
+  const exempt = new URL('../../public/launch/img/', import.meta.url).href;
   function assets(directory: URL): string[] {
-    if (!existsSync(directory)) return [];
+    if (!existsSync(directory) || directory.href === exempt) return [];
     return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => entry.isDirectory()
       ? assets(new URL(`${entry.name}/`, directory))
       : prohibited.test(entry.name) ? [new URL(entry.name, directory).pathname] : []);

@@ -1,15 +1,22 @@
 import { expect, test } from '@playwright/test';
 
-test('the opening screen explodes the aircraft into the RotorForge dashboard', async ({ page }) => {
+test('the opening screen explodes the aircraft into the launch page', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Rotorforge', level: 1 })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Main', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Explode', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Rotorforge', level: 1 })).toHaveCount(0, { timeout: 15_000 });
-  await expect(page).toHaveURL(/#dashboard$/);
+  await expect(page.getByRole('heading', { name: 'Wire a real quad. Then fly it.', level: 1 })).toBeVisible({ timeout: 15_000 });
+  await expect(page).toHaveURL(/\/launch\/$/);
+  expect(errors).toEqual([]);
+});
+
+test('a first visit to the dashboard opens the welcome tour', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+  await page.goto('/#dashboard');
   // First visit: the welcome tour opens over the dashboard and can be skipped.
   await page.getByRole('dialog').getByRole('button', { name: 'Skip', exact: true }).click();
   const nav = page.getByRole('navigation', { name: 'Main', exact: true });
